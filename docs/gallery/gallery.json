@@ -7,8 +7,35 @@
     "resolution": "2844 x 1260",
     "hdc": "192.168.2.158:42213"
   },
-  "generated": "2026-12-26",
+  "generated": "2026-12-27",
   "entries": [
+    {
+      "id": "feengage",
+      "title": "Fire Emblem Engage",
+      "title_id": "0100A6301214E000",
+      "console": "Switch 1",
+      "status": "verified",
+      "verified_on": "2026-12-27 23:15",
+      "sdk": "NintendoSDK nnSdk-12_3_7 (64-bit, Unity 2020.3.18f1 IL2CPP, v0 / 1.0.0)",
+      "modules": "main, subsdk0 (NintendoSDK_movie), sdk",
+      "shader_chain": "9003/9003 SPIR-V",
+      "guest_as": "Switch 1 (heap + alias 64.00 GiB)",
+      "depth_mode": "near=0 (D3D / Metal)",
+      "present": "60 Hz, interval mode game (1920x1080)",
+      "fps": {
+        "peak": 60,
+        "mean": 18.0,
+        "best_frame_ms": 17.0,
+        "samples": 300,
+        "note": "开场 1080p VP9 过场动画 60 fps（17 ms，色彩准确无蓝屏），标题 3D 画面 22–30 fps，3D 角色/职业预览与序章实机 12–19 fps，音频 0 underrun"
+      },
+      "shots": [
+        { "file": "shot_movie.jpeg", "caption": "开场 VP9 过场动画实拍（60 fps · 17 ms · 1080p 色彩精准无蓝屏）" },
+        { "file": "shot_3d.png", "caption": "3D 职业预览（Lord / 迪亚曼德 · 人物、草地、城堡与 UI 完整渲染）" }
+      ],
+      "log": "",
+      "notes": "Switch 1 实机跑通（Base 1.0.0 / v0，13.28 GB FEEngage.nxpk，9,003 个着色器阶段全量翻译）。核心突破：① gfx_vk_core.c 修复非零拷贝 CPU_UNCACHED UBO 池跳过回拷导致的 3D 黑屏/UI 白块；② 修复 g_shadow_pools 延迟物化漏置与 sub_gpu_wrote 跨空洞合并导致的 VP9 过场蓝屏；③ 打通鸿蒙原生 nn::swkbd::ShowKeyboard 输入弹窗（适配上游 min_chars 最小长度校验）解决主角命名/形态选择卡死；④ 同步上游 febb10b7b（movie::Decoder 多次播放重置与加锁修复、NVN 内存清理）。"
+    },
     {
       "id": "ssbu",
       "title": "Super Smash Bros. Ultimate",

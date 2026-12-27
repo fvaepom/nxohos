@@ -322,3 +322,9 @@ Status: in place.
 * **Cause**: (1) `DM_OHOS` shortened `vk_pools_sync_` hot-block cooldown from `1023u` to `63u`, re-protecting ~4.5 MB every 64 frames and causing a burst of hundreds of write-protection faults on the next frame; (2) `df_add` and `df_drain_slot` mutated `g_cur` and `s->df`/`s->capdf` without a mutex while guest and replay threads ran concurrently.
 * **Fix**: Restored `sync_n & 1023u` and added `g_df_mu` guarding `df_add`, `df_drain_slot`, and `g_cur` transitions (with `slot_recycle(s)` moved before `g_cur = idx`) in `dm/gfx/vk/gfx_vk_core.c`.
 * **Status**: fixed and verified on device (`v0.8.2`).
+
+## (w) Xenoblade Chronicles: Definitive Edition (`0100FF500E34A000`) — 无法运行（Maleoon 910 `DMD_HIGPU_PAGE_FAULT` & `nvn_dirty` 堆损坏）(2026-12-27)
+
+* **Signature**: 3D 标题与 `New Game` 菜单可在 `DM_VK_POLLWAIT=1` 下稳定渲染（14–17 fps），但进入新游戏加载开场 3D 场景时必闪退，表现为：（1）`cannot get cq entries` → `Submit commandlist fail(13)` → `DMD_HIGPU_JOB_FAIL`；（2）非零拷贝模式下 `DevFileThread` 加载堆（`0x5dabdfa000 + 0x3cbd6000`）随机损坏（`xbrd` / `anmlib` / `game_action_binding` / `yvm2` / `IDCM` 递归栈溢出）；（3）开场 3D 过场首帧（pass 120–126，含 `SBUF` 顶点着色器如 `a707a7fa6f2a22f4` / `326774156628bda6`）触发 Maleoon 910 `DMD_HIGPU_PAGE_FAULT` → GPU 重置 → `vkQueueSubmit: -4 (VK_ERROR_DEVICE_LOST)`。
+* **Cause**: （1）单帧 137 个 RenderPass 撑爆 Maleoon 4096 项 CQ 环形队列（实验性按 24 Pass 分段 + 时间线轮询可消除）；（2）`nvn_dirty_protect` 对 971 MB 资源堆执行 3.7 万次 `mprotect(PROT_READ)` 与并发读盘冲突（关闭 `nvn_dirty` 后 0 次 guest 损坏）；（3）开场首帧 `DMD_HIGPU_PAGE_FAULT` 已排除 BDA、Bindless、`DYN_SSBO`、`PERSIST_SET`、`robustBufferAccess` 及全部 Maleoon 优化开关，具体触发 Draw/资源待后续二分定位。
+* **Status**: **Blocked（无法运行）**，详见 [VERIFY-2026-12-27-XCDE-Maleoon.md](VERIFY-2026-12-27-XCDE-Maleoon.md)。
