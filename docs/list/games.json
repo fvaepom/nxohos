@@ -193,6 +193,65 @@
    }
   },
   {
+   "id": "0100A6301214E000",
+   "name": "Fire Emblem Engage",
+   "switch2": false,
+   "tier": "Verified",
+   "verified_on": "2026-12-27 23:15",
+   "run": {
+    "id": "feengage",
+    "title": "Fire Emblem Engage",
+    "title_id": "0100A6301214E000",
+    "console": "Switch 1",
+    "status": "verified",
+    "verified_on": "2026-12-27 23:15",
+    "sdk": "NintendoSDK nnSdk-12_3_7 (64-bit, Unity 2020.3.18f1 IL2CPP, v0 / 1.0.0)",
+    "modules": "main, subsdk0 (NintendoSDK_movie), sdk",
+    "shader_chain": "9003/9003 SPIR-V",
+    "guest_as": "Switch 1 (heap + alias 64.00 GiB)",
+    "depth_mode": "near=0 (D3D / Metal)",
+    "present": "60 Hz, interval mode game (1920x1080)",
+    "fps": {
+     "peak": 60,
+     "mean": 18.0,
+     "best_frame_ms": 17.0,
+     "samples": 300,
+     "note": "开场 1080p VP9 过场动画 60 fps（17 ms，色彩准确无蓝屏），标题 3D 画面 22–30 fps，3D 角色/职业预览与序章实机 12–19 fps，音频 0 underrun"
+    },
+    "shots": [
+     {
+      "file": "shot_movie.jpeg",
+      "caption": "开场 VP9 过场动画实拍（60 fps · 17 ms · 1080p 色彩精准无蓝屏）"
+     },
+     {
+      "file": "shot_3d.png",
+      "caption": "3D 职业预览（Lord / 迪亚曼德 · 人物、草地、城堡与 UI 完整渲染）"
+     }
+    ],
+    "log": "",
+    "notes": "Switch 1 实机跑通（Base 1.0.0 / v0，13.28 GB FEEngage.nxpk，9,003 个着色器阶段全量翻译）。核心突破：① gfx_vk_core.c 修复非零拷贝 CPU_UNCACHED UBO 池跳过回拷导致的 3D 黑屏/UI 白块；② 修复 g_shadow_pools 延迟物化漏置与 sub_gpu_wrote 跨空洞合并导致的 VP9 过场蓝屏；③ 打通鸿蒙原生 nn::swkbd::ShowKeyboard 输入弹窗（适配上游 min_chars 最小长度校验）解决主角命名/形态选择卡死；④ 同步上游 febb10b7b（movie::Decoder 多次播放重置与加锁修复、NVN 内存清理）。"
+   },
+   "profile": {
+    "id": "0100A6301214E000",
+    "name": "Fire Emblem Engage",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v327680",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": true,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "Update 2.0.0 (v327680) over the base game, SDK 12.3.7. Unity 2020.3.18f1 IL2CPP with Wwise, on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Plays on the iPhone; 60 fps (30 on the Switch) through the game's own 60 fps path. The README lists its IPA at about 15 GB."
+   }
+  },
+  {
    "id": "0100152000022000",
    "name": "Mario Kart 8 Deluxe",
    "switch2": false,
@@ -806,6 +865,32 @@
    }
   },
   {
+   "id": "0400BB80271AE000",
+   "name": "Dragon’s Dogma 2: Dark Arisen",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400BB80271AE000",
+    "name": "Dragon’s Dogma 2: Dark Arisen",
+    "switch2": true,
+    "modules": "main subsdk2 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 43620761600,
+    "mem_alias": 42949672960,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Switch 2, display version 1.4.20 from the NUP's `v0` record (no updates or DLC). Capcom's RE Engine with Havok and Wwise on Nintendo SDK 22.2.0 (`Ounce`, sharing its `sdk` and `subsdk2` build IDs with [Fire Emblem Fortune's Weave](../04007EF01F8AE000/README.md)) and NVN2 API 231.40. The [profile](game.tsv) uses the shared host and rewriter with no game-specific cuts or host patches."
+   }
+  },
+  {
    "id": "0400617024E42000",
    "name": "DYNASTY WARRIORS: ORIGINS",
    "switch2": true,
@@ -1232,7 +1317,8 @@
     "has_patches": false,
     "has_readme": true,
     "platforms": [
-     "Mac"
+     "Mac",
+     "iPad"
     ],
     "summary": "A Switch 2 game: update v196608, SDK 20.5.15 built for the Switch 2 (`Ounce`). Koei Tecmo's KTGL engine on NVN2, modules `main`, `subsdk0` (NintendoSDK_movie: VP9 movies) and `sdk`. **Plays on the Mac** from a new save through the first-run settings, the opening movies and cutscenes, the first field and the first battle, with long frames every few frames on a 16 GB Mac ([Performance](#performance)). The battle completes and play continues; a later save commits `DATA.BIN` to disk ([Saves](#saves)). No IPA has been built."
    }
@@ -1992,6 +2078,31 @@
    }
   },
   {
+   "id": "0400B3E026C64000",
+   "name": "SnowRunner",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400B3E026C64000",
+    "name": "SnowRunner",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 14898167808,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Nintendo Switch 2 base `v0` (`1.45.1`) uses Saber Interactive's engine, Havok, Nintendo SDK `20.5.15` (Ounce), and NVN2. The host loads `main` and `sdk`. The NPDM declares 256 MiB of system resource (`sys_resource 0x10000000`). Startup requests an `8.94 GiB` heap (`mem_reserve 0x378000000`), and the 15-second address-region check and gameplay reserved no alias regions. The game selects NVN depth near = 0 (`depth_mode zero`). The 51 supplied DLC packages are licence-only records (`0 KB`)."
+   }
+  },
+  {
    "id": "0400921025B32000",
    "name": "Sonic Frontiers Definitive Edition",
    "switch2": true,
@@ -2167,6 +2278,32 @@
      "Mac"
     ],
     "summary": "Switch 2 base `v0`, with 1.0.0 on the title screen. Unreal Engine 4.26.2, SDK 21.4.0 (Ounce), NVN2 and Bink 2. The development host loads `main`, `subsdk2` (NintendoSDK_movie) and `sdk`."
+   }
+  },
+  {
+   "id": "040078001CCF6000",
+   "name": "STREET FIGHTER 6",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "040078001CCF6000",
+    "name": "STREET FIGHTER 6",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 43620761600,
+    "mem_alias": 42949672960,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Switch 2, display version 1.0.17 (in-game `Ver.2.0510.000`) from the NUP's `v0` record with 9 licence-only DLCs (`040078001CCF7001`–`040078001CCF7009`). Capcom's RE Engine with Havok and Wwise on Nintendo SDK 20.5.15 (`Ounce`, the same `sdk` build ID `820cd7d096aac448693f504400cc2375` as [Resident Evil Village Gold Edition](../0400B78024F7E000/README.md), [Resident Evil 7 Biohazard Gold Edition](../0400101024F7A000/README.md), [Resident Evil Requiem](../0400A58024718000/README.md), and [MONSTER HUNTER STORIES 3: TWISTED REFLECTION](../0400D1E0237CC000/README.md)) and NVN2 API 231.30. The [profile](game.tsv) uses the shared host and rewriter with no game-specific cuts or host patches."
    }
   },
   {
@@ -8464,33 +8601,6 @@
      "iPhone"
     ],
     "summary": "Update 1.1.0 (`v65536`), `main` build ID `c2932c4d1c84ed7def7ceb1042b78951`, SDK 6.4.0. Square Enix's PhyreEngine port with the PS2 game's VU0 code emulated (`PS2 VU0 Assembly emulation initilization completed!` at boot), NVN. Modules `main`, `subsdk0`, `sdk`."
-   }
-  },
-  {
-   "id": "0100A6301214E000",
-   "name": "Fire Emblem Engage",
-   "switch2": false,
-   "tier": "Profile only",
-   "verified_on": "",
-   "run": null,
-   "profile": {
-    "id": "0100A6301214E000",
-    "name": "Fire Emblem Engage",
-    "switch2": false,
-    "modules": "main subsdk0 sdk",
-    "build": "v327680",
-    "depth_mode": "zero",
-    "mem_reserve": 5368709120,
-    "mem_alias": 4697620480,
-    "app_pool": 3444572160,
-    "has_patches": true,
-    "has_readme": true,
-    "platforms": [
-     "Mac",
-     "iPhone",
-     "iPad"
-    ],
-    "summary": "Update 2.0.0 (v327680) over the base game, SDK 12.3.7. Unity 2020.3.18f1 IL2CPP with Wwise, on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Plays on the iPhone; 60 fps (30 on the Switch) through the game's own 60 fps path. The README lists its IPA at about 15 GB."
    }
   },
   {
