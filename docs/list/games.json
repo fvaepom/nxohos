@@ -2272,6 +2272,31 @@
    }
   },
   {
+   "id": "040062C02722A000",
+   "name": "Super Meat Boy 3D",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "040062C02722A000",
+    "name": "Super Meat Boy 3D",
+    "switch2": true,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch 2 base `v0` (display version `1.5.3`, shipped as `.nup` `v327680`). Unreal Engine 5.6.1 (`SDK MW+EpicGames+UnrealEngine-5_6_1`, `FMallocBinned3`), FMOD 2.03.09 (`SDK MW+Firelight Technologies+FMOD-2_03_09`), Bink 2, `NintendoSDK_movie`, DLSS, Nintendo SDK 20.5.21 (Ounce), and NVN2. The host loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk` (supplying DLSS from `subsdk1` and CUDA from `subsdk2` on the host)."
+   }
+  },
+  {
    "id": "0400B6302227E000",
    "name": "The Adventures of Elliot: The Millennium Tales",
    "switch2": true,
