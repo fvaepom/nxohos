@@ -195,22 +195,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <p class="lede">
     这个项目把 Switch 游戏以原生方式移植到 HarmonyOS。列表区分两件事：
     <b>引擎有它的配置</b>，和<b>它真的在这台设备上跑起来过</b>——只有后者算 Verified，有画面、有帧率、有日志。
-    其余 782 个 profile 是「有配置但还没跑过」，不当作能运行。
+    其余 784 个 profile 是「有配置但还没跑过」，不当作能运行。
   </p>
 
   <div class="stats">
-    <div class="stat hi"><div class="k">已验证</div><div class="v">9</div></div>
-    <div class="stat"><div class="k">总条目</div><div class="v">791</div></div>
-    <div class="stat s2stat"><div class="k">Switch 2</div><div class="v">84 <small>/ 2 已验证</small></div></div>
+    <div class="stat hi"><div class="k">已验证</div><div class="v">10</div></div>
+    <div class="stat"><div class="k">总条目</div><div class="v">794</div></div>
+    <div class="stat s2stat"><div class="k">Switch 2</div><div class="v">87 <small>/ 2 已验证</small></div></div>
     <div class="stat"><div class="k">Switch 1</div><div class="v">707</div></div>
     <div class="stat hi"><div class="k">最高帧率</div><div class="v">62 <small>fps</small></div></div>
-    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-26 22:36</div></div>
+    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-27 23:15</div></div>
   </div>
 
   <div class="filters">
     <div class="field"><input id="q" type="search" placeholder="搜索游戏名或 Title ID" autocomplete="off"></div>
-    <button type="button" class="chip" data-fv="Verified">Verified<b>9</b></button><button type="button" class="chip" data-fv="Profile only">Profile only<b>782</b></button>
-    <button type="button" class="chip cons-chip" data-fc="Switch 2">Switch 2<b>84</b></button>
+    <button type="button" class="chip" data-fv="Verified">Verified<b>10</b></button><button type="button" class="chip" data-fv="Profile only">Profile only<b>784</b></button>
+    <button type="button" class="chip cons-chip" data-fc="Switch 2">Switch 2<b>87</b></button>
     <button type="button" class="chip cons-chip" data-fc="Switch 1">Switch 1<b>707</b></button>
     <button class="reset" id="reset" type="button">清除筛选</button>
     <span class="count" id="count"></span>
@@ -284,6 +284,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK nnSdk-15_3_2-Release (major 15)</span><span class="kv"><b>链</b>d593a9e54a01</span><span class="kv"><b>AS</b>0x5ec6408000 +0x1160000000 (heap 3.25 GiB + alias 64.00 GiB)</span><span class="kv"><b>深度</b>near=-w (GL default)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game</span><span class="kv"><b>笔记提及</b>Mac / iPhone</span></div>
     <p class="note">Switch 1 实机通关级验证（标题→3D 选关→明信片→第一章跳跃游玩，含 FMOD 音频与存档）。修复了 OHOS 独占桩函数 nvn_dirty_release() 裸调 mprotect(RW) 绕过 nvn_dirty 状态机导致拷贝池脏页失步、第一章高频黑屏/花屏闪烁的问题，并固化了 70s 自动化回归包与闪烁门禁。; 标题与菜单 60-61 fps，第一章实机游玩稳定 35-37 fps；连续 200 帧 ring 捕获 198 rich + 2 static（0 黑帧、0 闪帧），现场 8 连拍 0/8 黑帧</p>
+  </td>
+</tr>
+<tr data-tier="Verified" data-cons="Switch 1" data-name="fire emblem engage" data-id="0100A6301214E000" data-plat="Mac iPhone iPad">
+  <td class="c-game">
+    <div class="gname">Fire Emblem Engage</div>
+    <code class="gid">0100A6301214E000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Verified">Verified</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">60 fps · 17.0 ms<br><span class="sub">均 18.0 fps</span></td>
+  <td class="c-when">2026-12-27 23:15</td>
+  <td class="c-shot"><a class="thumb" href="../gallery/feengage/shot_movie.jpeg" target="_blank" rel="noopener" title="开场 VP9 过场动画实拍（60 fps · 17 ms · 1080p 色彩精准无蓝屏）"><img src="../gallery/feengage/shot_movie.jpeg" alt="" loading="lazy"><span class="shot-n">2</span></a></td>
+  <td class="c-gal"><a class="gal" href="../gallery/#0100A6301214E000" target="_blank" rel="noopener">查看 <span class="gal-n">2</span> 张</a></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK nnSdk-12_3_7 (64-bit, Unity 2020.3.18f1 IL2CPP, v0 / 1.0.0)</span><span class="kv"><b>链</b>9003/9003 SPIR-V</span><span class="kv"><b>AS</b>Switch 1 (heap + alias 64.00 GiB)</span><span class="kv"><b>深度</b>near=0 (D3D / Metal)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game (1920x1080)</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span><span class="kv"><b>补丁</b>rewriter</span></div>
+    <p class="note">Switch 1 实机跑通（Base 1.0.0 / v0，13.28 GB FEEngage.nxpk，9,003 个着色器阶段全量翻译）。核心突破：① gfx_vk_core.c 修复非零拷贝 CPU_UNCACHED UBO 池跳过回拷导致的 3D 黑屏/UI 白块；② 修复 g_shadow_pools 延迟物化漏置与 sub_gpu_wrote 跨空洞合并导致的 VP9 过场蓝屏；③ 打通鸿蒙原生 nn::swkbd::ShowKeyboard 输入弹窗（适配上游 min_chars 最小长度校验）解决主角命名/形态选择卡死；④ 同步上游 febb10b7b（movie::Decoder 多次播放重置与加锁修复、NVN 内存清理）。; 开场 1080p VP9 过场动画 60 fps（17 ms，色彩准确无蓝屏），标题 3D 画面 22–30 fps，3D 角色/职业预览与序章实机 12–19 fps，音频 0 underrun</p>
   </td>
 </tr>
 <tr data-tier="Verified" data-cons="Switch 1" data-name="mario kart 8 deluxe" data-id="0100152000022000" data-plat="Mac iPhone">
@@ -542,6 +558,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note"><span class="quote">A Switch 2 game: update v458752 over the base game, SDK 20.5.19 built for the Switch 2 (`sdk` names its spec `Ounce`), NVN2. Nintendo EPD&#x27;s engine (sead / agl / gsys, Phive), modules `main` + `sdk`. **Plays on the Mac** (M4 Pro): three play sessions of about 5</span></p>
   </td>
 </tr>
+<tr data-tier="Profile only" data-cons="Switch 2" data-name="dragon’s dogma 2: dark arisen" data-id="0400BB80271AE000" data-plat="Mac iPhone">
+  <td class="c-game">
+    <div class="gname">Dragon’s Dogma 2: Dark Arisen</div>
+    <code class="gid">0400BB80271AE000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s2">Switch 2</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">DD</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk2 sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>40.62 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone</span></div>
+    <p class="note"><span class="quote">Switch 2, display version 1.4.20 from the NUP&#x27;s `v0` record (no updates or DLC). Capcom&#x27;s RE Engine with Havok and Wwise on Nintendo SDK 22.2.0 (`Ounce`, sharing its `sdk` and `subsdk2` build IDs with [Fire Emblem Fortune&#x27;s Weave](../04007EF01F8AE000/README.md</span></p>
+  </td>
+</tr>
 <tr data-tier="Profile only" data-cons="Switch 2" data-name="dynasty warriors: origins" data-id="0400617024E42000" data-plat="Mac iPhone iPad">
   <td class="c-game">
     <div class="gname">DYNASTY WARRIORS: ORIGINS</div>
@@ -798,7 +830,7 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note"><span class="quote">Display version 1.0.30000, supplied as the NUP&#x27;s base record (`v0`). Unity 6000.0.50f1 IL2CPP and FMOD on Nintendo SDK 20.5.14 and NVN2 API 231.30. See the [original Switch edition](../010013C00E930000/README.md) for its separate profile.</span></p>
   </td>
 </tr>
-<tr data-tier="Profile only" data-cons="Switch 2" data-name="hyrule warriors: age of imprisonment" data-id="04003F40232DE000" data-plat="Mac">
+<tr data-tier="Profile only" data-cons="Switch 2" data-name="hyrule warriors: age of imprisonment" data-id="04003F40232DE000" data-plat="Mac iPad">
   <td class="c-game">
     <div class="gname">Hyrule Warriors: Age of Imprisonment</div>
     <code class="gid">04003F40232DE000</code>
@@ -810,7 +842,7 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">HW</span></td>
   <td class="c-gal"><span class="gal-none">—</span></td>
   <td class="c-notes">
-    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v196608</span><span class="kv"><b>内存</b>9.75 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v196608</span><span class="kv"><b>内存</b>9.75 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPad</span></div>
     <p class="note"><span class="quote">A Switch 2 game: update v196608, SDK 20.5.15 built for the Switch 2 (`Ounce`). Koei Tecmo&#x27;s KTGL engine on NVN2, modules `main`, `subsdk0` (NintendoSDK_movie: VP9 movies) and `sdk`. **Plays on the Mac** from a new save through the first-run settings, the openi</span></p>
   </td>
 </tr>
@@ -1278,6 +1310,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note"><span class="quote">Switch 2, display version 1.1.0 from the NUP&#x27;s `v0` record (with licence-only DLC `0400B78024F7F001`). Capcom&#x27;s RE Engine with Havok and Wwise on Nintendo SDK 20.5.15 (`Ounce`, the same `sdk` build ID as [Resident Evil 7 Biohazard Gold Edition](../0400101024F7</span></p>
   </td>
 </tr>
+<tr data-tier="Profile only" data-cons="Switch 2" data-name="snowrunner" data-id="0400B3E026C64000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">SnowRunner</div>
+    <code class="gid">0400B3E026C64000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s2">Switch 2</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">S</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>13.88 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">Nintendo Switch 2 base `v0` (`1.45.1`) uses Saber Interactive&#x27;s engine, Havok, Nintendo SDK `20.5.15` (Ounce), and NVN2. The host loads `main` and `sdk`. The NPDM declares 256 MiB of system resource (`sys_resource 0x10000000`). Startup requests an `8.94 GiB` h</span></p>
+  </td>
+</tr>
 <tr data-tier="Profile only" data-cons="Switch 2" data-name="sonic frontiers definitive edition" data-id="0400921025B32000" data-plat="Mac iPhone">
   <td class="c-game">
     <div class="gname">Sonic Frontiers Definitive Edition</div>
@@ -1388,6 +1436,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main subsdk2 sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
     <p class="note"><span class="quote">Switch 2 base `v0`, with 1.0.0 on the title screen. Unreal Engine 4.26.2, SDK 21.4.0 (Ounce), NVN2 and Bink 2. The development host loads `main`, `subsdk2` (NintendoSDK_movie) and `sdk`.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 2" data-name="street fighter 6" data-id="040078001CCF6000" data-plat="Mac iPhone">
+  <td class="c-game">
+    <div class="gname">STREET FIGHTER 6</div>
+    <code class="gid">040078001CCF6000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s2">Switch 2</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">SF</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>40.62 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone</span></div>
+    <p class="note"><span class="quote">Switch 2, display version 1.0.17 (in-game `Ver.2.0510.000`) from the NUP&#x27;s `v0` record with 9 licence-only DLCs (`040078001CCF7001`–`040078001CCF7009`). Capcom&#x27;s RE Engine with Havok and Wwise on Nintendo SDK 20.5.15 (`Ounce`, the same `sdk` build ID `820cd7d0</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 2" data-name="super mario bros. wonder – nintendo switch 2 edition + meetup in bellabel park" data-id="040015100B514001" data-plat="Mac">
@@ -5308,22 +5372,6 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v65536</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>4.00 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone</span><span class="kv"><b>补丁</b>rewriter</span></div>
     <p class="note"><span class="quote">Update 1.1.0 (`v65536`), `main` build ID `c2932c4d1c84ed7def7ceb1042b78951`, SDK 6.4.0. Square Enix&#x27;s PhyreEngine port with the PS2 game&#x27;s VU0 code emulated (`PS2 VU0 Assembly emulation initilization completed!` at boot), NVN. Modules `main`, `subsdk0`, `sdk`.</span></p>
-  </td>
-</tr>
-<tr data-tier="Profile only" data-cons="Switch 1" data-name="fire emblem engage" data-id="0100A6301214E000" data-plat="Mac iPhone iPad">
-  <td class="c-game">
-    <div class="gname">Fire Emblem Engage</div>
-    <code class="gid">0100A6301214E000</code>
-  </td>
-  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
-  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
-  <td class="c-fps">—</td>
-  <td class="c-when">—</td>
-  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">FE</span></td>
-  <td class="c-gal"><span class="gal-none">—</span></td>
-  <td class="c-notes">
-    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v327680</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span><span class="kv"><b>补丁</b>rewriter</span></div>
-    <p class="note"><span class="quote">Update 2.0.0 (v327680) over the base game, SDK 12.3.7. Unity 2020.3.18f1 IL2CPP with Wwise, on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Plays on the iPhone; 60 fps (30 on the Switch) through the game&#x27;s own 60 fps path. The README lists its</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="fire emblem warriors: three hopes" data-id="010071F0143EA000" data-plat="Mac">
