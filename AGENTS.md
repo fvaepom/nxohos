@@ -148,7 +148,7 @@ $hdc = "$env:OHOS_SDK\toolchains\hdc.exe"
 
 3. **推送、覆盖安装与启动**
    ```powershell
-   & $hdc tconn 192.168.2.158:42213
+   & $hdc tconn 192.168.2.158:59681
    & $hdc shell 'aa force-stop dev.eden_emu.ohos'
    & $hdc file send 'F:\新建文件夹\.tmp\hap_build\dmhost-signed.hap' '/data/local/tmp/nx2a-e/entry-default-signed.hap'
    & $hdc shell 'bm install -p /data/local/tmp/nx2a-e -r -w 600'
@@ -339,6 +339,7 @@ python dm\ohos\tests\run_tests.py
 - [ ] **负对照做过**：把修复回退（或换成典型的错误写法），能守住它的检查必须重新变红；不红说明那个检查「绿着失效」。提交说明里写清回退了哪一处、红在哪。这条来自本会话的教训：`page_writable`、`fputs` 两处修复都通过了编译和 303 个单测，但没有任何东西能证明它们真的修好了问题——只能再跑一次设备
 - [ ] **报射程**：任何「全绿 / 0 失败」都要写分母——扫了几个文件、跑了几局、多少帧、几款游戏、哪几种设备。「304 passed」不够，「304 passed，覆盖 dm/ohos 的 12 个脚本」才是读数
 - [ ] **真机结论必须可复算**：验证一律走 `python scripts\nxctl.py verify <title id> [--navigate]`（布局导航、300s 上限、卡死判定、着色器覆盖率、截图颜色/亮度判定），报告同时写 `readings`、证据文件 sha256 与 `report_sha256`；手写「测过了」不算证据，别人重算指纹能发现事后改数。判定「已验证 / 冲突 / 工具过期」用 `python scripts\verify_ledger.py`：同一游戏构建 × 设备型号的两份独立报告结论一致才算验证过，不一致记为冲突待人裁定
+- [ ] **每验证完一款游戏必须沉淀可回归记录（`nxctl` 回归资产）**：每次完成一款新游戏验证后，必须保留其可验证 `.nxpk` 包（统一存于 `H:\packed\`，含构建指纹与 `.stamp`），沉淀自动化路线 `scripts/routes/<TITLE_ID>.json`（或 `python scripts\nxeng.py autoplay <TITLE_ID> --save`），执行 `python scripts\nxctl.py verify <TITLE_ID> --route auto` 留存可复算报告，并通过 `python scripts\nxeng.py baseline <verified-report.json>` 晋升为 `scripts/baselines/<TITLE_ID>.json`，确保该游戏可直接纳入 `nxctl` / `nxeng.py regress` 自动化回归测试
 - [ ] `git status` 干净，没有遗漏的改动留在工作区（**踩过坑**：先 `git commit` 再继续编辑，后加的修复没进提交，`git show <sha>:<file>` 验证才发现）
 - [ ] 改了 `dm/host/`、`dm/gfx/` 就按 6.2 节双架构规则：改前算数值、改后真机各跑一个 S1 / S2 游戏
 - [ ] 同步上游后：`export_ohos_patches.py` → `test_ohos_patches.py` → 三道门禁 → 更新 `ci-ohos.yml` 的 `UPSTREAM_REF`（40 位完整 SHA）

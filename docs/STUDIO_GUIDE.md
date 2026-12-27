@@ -38,7 +38,7 @@
 `nx2ohos Studio` 是专为玩家设计的独立桌面工作台，**只负责游戏 `.nxpk` 打包与无线分发，不构建 HAP，也不依赖 DevEco Studio / OHOS SDK**。
 
 ### 启动方式
-- **推荐（免安装独立版）**：从 Releases / Actions 下载 `nx2ohos-Studio-windows-x64.zip`，解压后直接双击 **`nx2ohos-Studio.exe`**（内置全部运行依赖，无需安装 Python）。
+- **推荐（免安装独立版）**：从 Releases / Actions 下载 `nx2ohos-Studio-windows-x64.zip`，**完整解压**后进入 `nx2ohos-Studio` 目录双击 **`nx2ohos-Studio.exe`**（内置全部运行依赖，无需安装 Python，秒开无临时解压等待）。
 - **源码运行**：双击 [nx2ohos/一键打包工具.bat](../nx2ohos/一键打包工具.bat) 或在 `nx2ohos/` 目录执行 `python -m porter gui`。
 
 ### 场景 A：已有 `.nxpk` 游戏包，直接传给手机
@@ -74,6 +74,7 @@
 
 | 现象 | 排查与解决方法 |
 |---|---|
+| 双击 `nx2ohos-Studio.exe` 无反应，或提示 `no Qt platform plugin could be initialized` | 1) 请务必**完整解压** `nx2ohos-Studio-windows-x64.zip`（不要在压缩包预览内直接双击，也不要把 `nx2ohos-Studio.exe` 单独拖离 `_internal` 目录）；<br>2) 若曾使用旧版单文件 EXE（`v0.8.6` 及之前），单文件每次启动需解压 ~160 MB 到 `%TEMP%`，容易被安全软件拦截或因系统环境变量 `QT_QPA_PLATFORM_PLUGIN_PATH` 冲突导致初始化失败——请升级至最新快速启动目录版，或将解压目录加入 Windows Defender 信任；<br>3) 若仍异常，请查看 `%APPDATA%\nx2ohos\studio_crash.log` 并在 Issue 中附上日志。 |
 | 手机提示「未找到电脑端 nx2ohos Studio」 | 1) 确认手机与电脑在**同一 Wi-Fi**（避免手机连 5G 蜂窝或访客隔离 Wi-Fi）；<br>2) 确认 Windows 防火墙允许 `nx2ohos-Studio.exe` 访问**专用网络**（需放行 UDP `28898` 与 TCP `28899`）；<br>3) 点击手机端「重新扫描」。 |
 | 电脑开了 VPN / WSL 虚拟网卡会连错 IP 吗？ | 不会。鸿蒙端优先使用实际收到 UDP 报文的真实局域网来源 IP，电脑端也会按来访手机路由自动选择真实 Wi-Fi 出口 IP。 |
 | 打包时提示缺少 `.NET SDK` | 仅从 NSP/XCI 拆包时需要 `.NET 10 SDK`（`nx_extract`）；已有 `.nxpk` 直接无线分发无需任何外部工具。 |

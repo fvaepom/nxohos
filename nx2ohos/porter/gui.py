@@ -1733,6 +1733,17 @@ def _launch_fluent_gui() -> int:
             self._stop_server(silent=True)
             event.accept()
 
+    from PyQt5.QtCore import QCoreApplication
+
+    try:
+        from porter.studio_entry import configure_qt_runtime
+
+        qt_plugins = configure_qt_runtime()
+        if qt_plugins is not None and qt_plugins.is_dir():
+            QCoreApplication.setLibraryPaths([str(qt_plugins)])
+    except Exception:
+        pass
+
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)

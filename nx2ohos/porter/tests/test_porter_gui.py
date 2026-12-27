@@ -184,4 +184,115 @@ def test_frozen_dispatch_and_studio_exe_builder(tmp_path: Path, monkeypatch: pyt
     assert ico.is_file() and ico.stat().st_size > 500
     cmd = bmod.build_pyinstaller_cmd(tmp_path, ico_path=ico, onefile=True)
     assert "--onefile" in cmd and "--windowed" in cmd
+    assert "--runtime-hook" in cmd
+    assert any("pyi_rth_nx2ohos_qt.py" in a for a in cmd)
     assert str(ico) in cmd
+
+    # verify_qt_bundle detects missing vs present Qt5 DLLs in onedir layout
+    fake_bundle = tmp_path / "nx2ohos-Studio"
+    (fake_bundle / "_internal" / "PyQt5" / "Qt5" / "bin").mkdir(parents=True)
+    (fake_bundle / "_internal" / "PyQt5" / "Qt5" / "plugins" / "platforms").mkdir(parents=True)
+    assert set(bmod.verify_qt_bundle(fake_bundle, onefile=False)) == {"qwindows.dll", "qt5core.dll", "qt5gui.dll"}
+    (fake_bundle / "_internal" / "PyQt5" / "Qt5" / "bin" / "Qt5Core.dll").write_bytes(b"MZ")
+    (fake_bundle / "_internal" / "PyQt5" / "Qt5" / "bin" / "Qt5Gui.dll").write_bytes(b"MZ")
+    (fake_bundle / "_internal" / "PyQt5" / "Qt5" / "plugins" / "platforms" / "qwindows.dll").write_bytes(b"MZ")
+    assert bmod.verify_qt_bundle(fake_bundle, onefile=False) == []
+
+
+def test_configure_qt_runtime_sanitizes_polluted_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import os
+    import sys
+
+    from porter import studio_entry
+
+    fake_mei = tmp_path / "中文路径" / "_MEI12345"
+    qt_bin = fake_mei / "PyQt5" / "Qt5" / "bin"
+    qt_plugins = fake_mei / "PyQt5" / "Qt5" / "plugins"
+    qt_platforms = qt_plugins / "platforms"
+    qt_bin.mkdir(parents=True)
+    qt_platforms.mkdir(parents=True)
+
+    monkeypatch.setattr(sys, "_MEIPASS", str(fake_mei), raising=False)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+
+    env = {
+        "PATH": r"C:\Windows\System32",
+        "QT_PLUGIN_PATH": r"C:\broken\qt6\plugins",
+        "QT_QPA_PLATFORM_PLUGIN_PATH": r"C:\broken\qt6\plugins\platforms",
+        "QT_QPA_PLATFORM": "xcb",
+    }
+    resolved = studio_entry.configure_qt_runtime(env=env)
+    assert resolved == qt_plugins
+    if os.name == "nt":
+        assert str(qt_bin) in env["PATH"].split(os.pathsep)
+        assert Path(env["QT_PLUGIN_PATH"]).resolve() == qt_plugins.resolve()
+        assert Path(env["QT_QPA_PLATFORM_PLUGIN_PATH"]).resolve() == qt_platforms.resolve()
+        assert "QT_QPA_PLATFORM" not in env
+
+        # Headless test backend (offscreen) is preserved
+        env["QT_QPA_PLATFORM"] = "offscreen"
+        studio_entry.configure_qt_runtime(env=env)
+        assert env["QT_QPA_PLATFORM"] == "offscreen"
+
+    # --check-qt dispatches to _check_qt
+    monkeypatch.setattr(studio_entry, "_check_qt", lambda: 0)
+    assert studio_entry.main(["--check-qt"]) == 0
+
+
+def test_pyi_runtime_hook_and_adversarial_smoke_helper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import importlib.util
+    import os
+    import sys
+
+    # 1. Execute pyi_rth_nx2ohos_qt.py directly under a fake frozen Chinese _MEIPASS + polluted QT_* env
+    fake_mei = tmp_path / "中文目录" / "_MEI999"
+    qt_bin = fake_mei / "PyQt5" / "Qt5" / "bin"
+    qt_plugins = fake_mei / "PyQt5" / "Qt5" / "plugins"
+    qt_platforms = qt_plugins / "platforms"
+    qt_bin.mkdir(parents=True)
+    qt_platforms.mkdir(parents=True)
+
+    monkeypatch.setattr(sys, "_MEIPASS", str(fake_mei), raising=False)
+    monkeypatch.setenv("QT_PLUGIN_PATH", r"C:\bad\qt6\plugins")
+    monkeypatch.setenv("QT_QPA_PLATFORM_PLUGIN_PATH", r"C:\bad\qt6\plugins\platforms")
+    monkeypatch.setenv("QT_QPA_PLATFORM", "wayland")
+
+    hook_path = gui.NXNATIVE.parent / "porter" / "pyi_rth_nx2ohos_qt.py"
+    spec = importlib.util.spec_from_file_location("pyi_rth_nx2ohos_qt_test", hook_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    if os.name == "nt":
+        assert Path(os.environ["QT_PLUGIN_PATH"]).resolve() == qt_plugins.resolve()
+        assert Path(os.environ["QT_QPA_PLATFORM_PLUGIN_PATH"]).resolve() == qt_platforms.resolve()
+        assert "QT_QPA_PLATFORM" not in os.environ
+
+    # 2. Verify build_studio_exe.smoke_test_studio_exe stages into a Chinese path and injects hostile env
+    bpath = gui.NXNATIVE.parent.parent / "scripts" / "build_studio_exe.py"
+    bspec = importlib.util.spec_from_file_location("build_studio_exe_smoke", bpath)
+    assert bspec and bspec.loader
+    bmod = importlib.util.module_from_spec(bspec)
+    bspec.loader.exec_module(bmod)
+
+    fake_bundle = tmp_path / "nx2ohos-Studio"
+    fake_bundle.mkdir()
+    (fake_bundle / "nx2ohos-Studio.exe").write_bytes(b"MZ")
+
+    captured: dict[str, object] = {}
+
+    def fake_run(cmd, env=None, timeout=None):
+        captured["cmd"] = cmd
+        captured["env"] = env
+        return subprocess.CompletedProcess(args=cmd, returncode=0)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    assert bmod.smoke_test_studio_exe(fake_bundle, onefile=False) == 0
+    assert captured["cmd"][1] == "--check-qt"
+    assert "测试中文安装目录" in captured["cmd"][0]
+    env = captured["env"]
+    assert isinstance(env, dict)
+    assert "测试中文临时目录" in env["TEMP"]
+    assert env["QT_QPA_PLATFORM"] == "xcb"
+    assert env["QT_QPA_PLATFORM_PLUGIN_PATH"] == r"C:\nonexistent_qt6\plugins\platforms"
+    assert "Python" not in env["PATH"]

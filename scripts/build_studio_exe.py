@@ -21,6 +21,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -28,6 +29,7 @@ REPO = HERE.parent
 NX2OHOS = REPO / "nx2ohos"
 NXNATIVE = NX2OHOS / "nxnative"
 ENTRY_SCRIPT = NX2OHOS / "porter" / "studio_entry.py"
+QT_RUNTIME_HOOK = NX2OHOS / "porter" / "pyi_rth_nx2ohos_qt.py"
 DEFAULT_OUT = REPO / ".tmp" / "studio_dist"
 APP_NAME = "nx2ohos-Studio"
 
@@ -168,10 +170,68 @@ def build_pyinstaller_cmd(
         "--exclude-module",
         "matplotlib",
     ]
+    if QT_RUNTIME_HOOK.is_file():
+        cmd += ["--runtime-hook", str(QT_RUNTIME_HOOK)]
     if ico_path and ico_path.is_file():
         cmd += ["--icon", str(ico_path)]
     cmd.append(str(ENTRY_SCRIPT))
     return cmd
+
+
+def verify_qt_bundle(target: Path, onefile: bool = False) -> list[str]:
+    """Verify required Windows Qt5 runtime binaries & platform plugin exist in the built bundle.
+
+    Returns a list of missing item descriptions (empty list means OK).
+    """
+    required = ("qwindows.dll", "qt5core.dll", "qt5gui.dll")
+    if onefile:
+        try:
+            from PyInstaller.archive.readers import CArchiveReader
+
+            reader = CArchiveReader(str(target))
+            names = {Path(k).name.lower() for k in reader.toc.keys()}
+        except Exception as exc:
+            return [f"could not inspect onefile archive: {exc}"]
+    else:
+        if not target.is_dir():
+            return [f"bundle directory missing: {target}"]
+        names = {p.name.lower() for p in target.rglob("*.dll")}
+    return [r for r in required if r not in names]
+
+
+def smoke_test_studio_exe(target: Path, onefile: bool = False, timeout: int = 60) -> int:
+    """Run `<exe> --check-qt` under an adversarial Windows environment.
+
+    Copies the built bundle into a Chinese directory, strips PATH to System32/Windows
+    so the host Python/PyQt5 cannot mask missing DLLs, sets Chinese TEMP/TMP, and
+    injects polluted QT_* variables. Returns the child process exit code (0 = pass).
+    """
+    with tempfile.TemporaryDirectory(prefix="nx2ohos_smoke_") as td:
+        base = Path(td)
+        cn_install = base / "测试中文安装目录"
+        cn_temp = base / "测试中文临时目录"
+        cn_install.mkdir(parents=True, exist_ok=True)
+        cn_temp.mkdir(parents=True, exist_ok=True)
+
+        if onefile:
+            exe = cn_install / target.name
+            shutil.copy2(target, exe)
+        else:
+            copied_dir = cn_install / target.name
+            shutil.copytree(target, copied_dir)
+            exe = copied_dir / f"{APP_NAME}.exe"
+
+        hostile_env = dict(os.environ)
+        win_root = os.environ.get("SystemRoot", r"C:\Windows")
+        hostile_env["PATH"] = os.pathsep.join([str(Path(win_root) / "System32"), win_root])
+        hostile_env["TEMP"] = str(cn_temp)
+        hostile_env["TMP"] = str(cn_temp)
+        hostile_env["QT_PLUGIN_PATH"] = r"C:\nonexistent_qt6\plugins"
+        hostile_env["QT_QPA_PLATFORM_PLUGIN_PATH"] = r"C:\nonexistent_qt6\plugins\platforms"
+        hostile_env["QT_QPA_PLATFORM"] = "xcb"
+
+        proc = subprocess.run([str(exe), "--check-qt"], env=hostile_env, timeout=timeout)
+        return int(proc.returncode)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -179,6 +239,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--onefile", action="store_true", help="Bundle into a single portable .exe (slower startup)")
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="Output root directory")
     ap.add_argument("--zip", action="store_true", help="Also create a distributable .zip archive")
+    ap.add_argument("--smoke-test", action="store_true", help="Run adversarial Qt --check-qt smoke test after build")
     ap.add_argument("--dry-run", action="store_true", help="Print the PyInstaller command without running it")
     args = ap.parse_args(argv)
 
@@ -205,6 +266,19 @@ def main(argv: list[str] | None = None) -> int:
     dist_dir = out_dir / "dist"
     target = dist_dir / (f"{APP_NAME}.exe" if args.onefile else APP_NAME)
     print(f"built: {target}")
+
+    if os.name == "nt":
+        missing = verify_qt_bundle(target, onefile=args.onefile)
+        if missing:
+            print(f"[RED] Qt5 bundle verification failed; missing: {', '.join(missing)}", file=sys.stderr)
+            return 2
+        print("verified: Qt5Core.dll, Qt5Gui.dll, platforms/qwindows.dll present")
+        if args.smoke_test:
+            rc = smoke_test_studio_exe(target, onefile=args.onefile)
+            if rc != 0:
+                print(f"[RED] Adversarial Qt smoke test failed (exit={rc})", file=sys.stderr)
+                return rc
+            print("smoke-test: PASSED (--check-qt under Chinese path + stripped PATH + polluted QT_*)")
 
     if args.zip and target.exists():
         archive = shutil.make_archive(str(out_dir / f"{APP_NAME}-windows-x64"), "zip", root_dir=str(dist_dir), base_dir=target.name)
