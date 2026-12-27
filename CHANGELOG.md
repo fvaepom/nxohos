@@ -1,11 +1,30 @@
 # 更新日志 (Changelog)
 
+## v0.8.7 (2026-12-28)
+
+### 问题修复
+- [vk,ohos] fix FFT Maleoon 910/935 black screen (#8) and add spv_lower_int64 C tests
+- [studio] harden Windows Qt5 startup (#6), add adversarial CI smoke test & sync upstream eeb4d2e2d
+- [vk,ohos] support attachment-less passes, storage image format aliasing, Maleoon depth fallback, and runtime SPIR-V Int64->uvec2 lowering
+
+### 工程与维护
+- [ohos] exclude Mac-only nvn_arch_trim.c and refresh patches for upstream eeb4d2e2d
+- gfx/nvn: run 0.5 s drawn-over render-target sweep at 75% residency
+- nvn/pso: write Mac pipeline archives without their shader bitcode (#4541)
+- gfx/nvn: accelerate nn::ndve movie U-Net with Winograd F(2x2,3x3) (#4545)
+- ci/tests: compile unrun GPU tests at -O0, cap ccache, install unicorn, and fix flaky tests (#4429)
+- packing/shaders: translate shaders in RomFS mod folders (PR #4443)
+- nvn: report the queue usage counters and accept SetComputeEnable (#4547)
+- packing/survey: name the largest files of an unknown format
+- nvn/textures: share IMAGE and CPU-visible resolution families (PR #4548)
+
 ## v0.8.6 (2026-12-27)
 
 ### 问题修复
 - [vk,ohos] fix CPU_UNCACHED UBO copy-back & cutscene blue screen, add native swkbd modal
 
 ### 工程与维护
+- [release] prepare v0.8.6
 - docs,feat: add FE Engage verification & XCDE report, sync upstream febb10b7b
 - sync(bot): upstream 67b5e6d2 merged, gates green, CI pin moved (daily)
 - update UPSTREAM_REF to 60b79da0e and fix _NSGetExecutablePath on Linux
