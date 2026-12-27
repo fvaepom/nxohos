@@ -20,6 +20,7 @@
 #include <string.h>
 
 #include "dmsh_abi.h"
+#include "spv_lower_int64.h"
 
 #ifndef DMSH_GMEM_RADIX_WORD
 #define DMSH_GMEM_RADIX_WORD DMSH_GMEM_HDR_WORD
@@ -355,12 +356,107 @@ static void test_cov_hash_concurrent(void) {
     CHECK(got == 768, "4-thread concurrent cov_note deduplicates to exact 768 distinct keys");
 }
 
+static void test_spv_lower_int64(void) {
+    /* Case 1: Module without Int64 is untouched (returns 0). */
+    uint32_t no_i64_src[] = {
+        0x07230203u, 0x00010500u, 0u, 8u, 0u,
+        (2u << 16) | 17u, 1u,              /* OpCapability Shader */
+        (3u << 16) | 14u, 0u, 1u,          /* OpMemoryModel Logical GLSL450 */
+        (4u << 16) | 21u, 1u, 32u, 0u,     /* OpTypeInt %1 32 0 */
+    };
+    uint32_t nw = (uint32_t)(sizeof(no_i64_src) / 4);
+    uint32_t *w = (uint32_t *)malloc(sizeof(no_i64_src));
+    memcpy(w, no_i64_src, sizeof(no_i64_src));
+    CHECK(spv_lower_int64(&w, &nw) == 0, "spv_lower_int64 no-op on shader without Int64");
+    free(w);
+
+    /* Case 2: PhysicalStorageBuffer64 shader with Int64 arithmetic (FFT composite pattern):
+     *   %1 = OpTypeVoid, %2 = OpTypeFunction %1
+     *   %3 = OpTypeInt 32 0 (u32), %4 = OpTypeVector %3 2 (v2u32)
+     *   %5 = OpTypeInt 64 0 (u64), %6 = OpTypePointer PhysicalStorageBuffer %3
+     *   %7 = OpTypeBool
+     *   %8 = OpConstant %3 16, %9 = OpConstant %5 0x100000004 (lo=4, hi=1)
+     *   %10 = OpConstantComposite %4 %8 %8
+     *   %11 = OpBitcast %5 %10           (v2u32 -> u64)
+     *   %12 = OpUConvert %5 %8           (u32 -> u64)
+     *   %13 = OpIAdd %5 %11 %12          (u64 + u64)
+     *   %14 = OpShiftLeftLogical %5 %13 %8 (u64 << 16)
+     *   %15 = OpBitwiseAnd %5 %14 %9     (u64 & const64)
+     *   %16 = OpIEqual %7 %15 %9
+     *   %17 = OpULessThan %7 %15 %11
+     *   %18 = OpSelect %5 %16 %15 %11
+     *   %19 = OpConvertUToPtr %6 %18
+     *   OpStore %19 %8 Aligned 4
+     */
+    uint32_t i64_src[] = {
+        0x07230203u, 0x00010500u, 0u, 25u, 0u,
+        (2u << 16) | 17u, 1u,                  /* OpCapability Shader */
+        (2u << 16) | 17u, 11u,                 /* OpCapability Int64 */
+        (2u << 16) | 17u, 5347u,               /* OpCapability PhysicalStorageBufferAddresses */
+        (3u << 16) | 14u, 5348u, 1u,           /* OpMemoryModel PhysicalStorageBuffer64 GLSL450 */
+        (2u << 16) | 19u, 1u,                  /* OpTypeVoid %1 */
+        (3u << 16) | 33u, 2u, 1u,              /* OpTypeFunction %2 %1 */
+        (4u << 16) | 21u, 3u, 32u, 0u,         /* OpTypeInt %3 32 0 */
+        (4u << 16) | 23u, 4u, 3u, 2u,          /* OpTypeVector %4 %3 2 */
+        (4u << 16) | 21u, 5u, 64u, 0u,         /* OpTypeInt %5 64 0 */
+        (4u << 16) | 32u, 6u, 5349u, 3u,       /* OpTypePointer %6 PhysicalStorageBuffer %3 */
+        (2u << 16) | 20u, 7u,                  /* OpTypeBool %7 */
+        (4u << 16) | 43u, 3u, 8u, 16u,         /* OpConstant %3 %8 = 16 */
+        (5u << 16) | 43u, 5u, 9u, 4u, 1u,      /* OpConstant %5 %9 = (4, 1) */
+        (5u << 16) | 44u, 4u, 10u, 8u, 8u,     /* OpConstantComposite %4 %10 %8 %8 */
+        (5u << 16) | 54u, 1u, 20u, 0u, 2u,     /* OpFunction %1 %20 None %2 */
+        (2u << 16) | 248u, 21u,                /* OpLabel %21 */
+        (4u << 16) | 124u, 5u, 11u, 10u,       /* OpBitcast %5 %11 %10 */
+        (4u << 16) | 113u, 5u, 12u, 8u,        /* OpUConvert %5 %12 %8 */
+        (5u << 16) | 128u, 5u, 13u, 11u, 12u,  /* OpIAdd %5 %13 %11 %12 */
+        (5u << 16) | 196u, 5u, 14u, 13u, 8u,   /* OpShiftLeftLogical %5 %14 %13 %8 */
+        (5u << 16) | 199u, 5u, 15u, 14u, 9u,   /* OpBitwiseAnd %5 %15 %14 %9 */
+        (5u << 16) | 170u, 7u, 16u, 15u, 9u,   /* OpIEqual %7 %16 %15 %9 */
+        (5u << 16) | 176u, 7u, 17u, 15u, 11u,  /* OpULessThan %7 %17 %15 %11 */
+        (6u << 16) | 169u, 5u, 18u, 16u, 15u, 11u, /* OpSelect %5 %18 %16 %15 %11 */
+        (4u << 16) | 120u, 6u, 19u, 18u,       /* OpConvertUToPtr %6 %19 %18 */
+        (5u << 16) | 62u, 19u, 8u, 2u, 4u,     /* OpStore %19 %8 Aligned 4 */
+        (1u << 16) | 253u,                     /* OpReturn */
+        (1u << 16) | 56u,                      /* OpFunctionEnd */
+    };
+    nw = (uint32_t)(sizeof(i64_src) / 4);
+    w = (uint32_t *)malloc(sizeof(i64_src));
+    memcpy(w, i64_src, sizeof(i64_src));
+    int rc = spv_lower_int64(&w, &nw);
+    CHECK(rc == 1, "spv_lower_int64 rewrites PSB64 Int64 module");
+
+    int found_cap_i64 = 0, found_ty_i64 = 0, found_utoptr = 0;
+    int found_iadd_carry = 0, found_ptr_bitcast = 0, found_all = 0, malformed = 0;
+    uint32_t bound = w[3];
+    for (uint32_t i = 5; i < nw;) {
+        uint32_t n = w[i] >> 16, op = w[i] & 0xffffu;
+        if (!n || i + n > nw) { malformed = 1; break; }
+        if (op == 17u && n == 2u && w[i + 1] == 11u) found_cap_i64 = 1;
+        if (op == 21u && n == 4u && w[i + 2] == 64u) found_ty_i64 = 1;
+        if (op == 120u) found_utoptr = 1;
+        if (op == 149u) found_iadd_carry = 1;
+        if (op == 124u && n == 4u && w[i + 1] == 6u && w[i + 2] == 19u) found_ptr_bitcast = 1;
+        if (op == 155u) found_all = 1;
+        i += n;
+    }
+    CHECK(!malformed, "lowered SPIR-V instruction stream is well-formed");
+    CHECK(bound > 25u, "lowered SPIR-V bound updated for newly emitted IDs");
+    CHECK(!found_cap_i64, "OpCapability Int64 stripped");
+    CHECK(!found_ty_i64, "OpTypeInt 64 eliminated");
+    CHECK(!found_utoptr, "OpConvertUToPtr eliminated");
+    CHECK(found_iadd_carry, "64-bit OpIAdd lowered to OpIAddCarry");
+    CHECK(found_ptr_bitcast, "OpConvertUToPtr lowered to OpBitcast %ptr_psb %v2u32");
+    CHECK(found_all, "64-bit OpIEqual lowered to OpAll");
+    free(w);
+}
+
 int main(void) {
     test_df_add_concurrent_race();
     test_gmem_radix_4level();
     test_self_sample_subresource_overlap();
     test_quad_strip_expansion();
     test_cov_hash_concurrent();
+    test_spv_lower_int64();
     printf("vk_c_tests: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

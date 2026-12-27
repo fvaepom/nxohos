@@ -70,6 +70,8 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copy2(NESTED / "dm" / "compat" / "include" / "mach-o" / "dyld.h", inc / "mach-o" / "dyld.h")
         shutil.copy2(NESTED / "dm" / "host" / "game_profile.c", work / "game_profile.c")
         shutil.copy2(NESTED / "dm" / "gfx" / "nvn" / "dmsh_abi.h", inc / "dmsh_abi.h")
+        shutil.copy2(NESTED / "dm" / "ohos" / "spv_lower_int64.h", inc / "spv_lower_int64.h")
+        shutil.copy2(NESTED / "dm" / "ohos" / "spv_lower_int64.c", work / "spv_lower_int64.c")
         shutil.copy2(HERE / "t_ohos_host_units.c", work / "t_ohos_host_units.c")
         shutil.copy2(HERE / "t_ohos_vk_units.c", work / "t_ohos_vk_units.c")
 
@@ -134,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
         vk_exe = "t_ohos_vk_units.exe" if os.name == "nt" else "t_ohos_vk_units"
         vk_cmd = [
             cc, "-O1", "-g", "-Wall", "-Wextra", "-Wno-unused-function", "-std=gnu11",
-            "-DDM_OHOS=1", *san, "-Iinc", "t_ohos_vk_units.c", "-o", vk_exe, "-lpthread",
+            "-DDM_OHOS=1", *san, "-Iinc", "t_ohos_vk_units.c", "spv_lower_int64.c", "-o", vk_exe, "-lpthread",
         ]
         vr = subprocess.run(vk_cmd, cwd=str(work), capture_output=True, text=True, encoding="utf-8", errors="replace")
         if vr.returncode != 0:
