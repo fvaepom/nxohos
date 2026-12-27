@@ -1,5 +1,61 @@
 # 更新日志 (Changelog)
 
+## v0.8.6 (2026-12-27)
+
+### 问题修复
+- [vk,ohos] fix CPU_UNCACHED UBO copy-back & cutscene blue screen, add native swkbd modal
+
+### 工程与维护
+- docs,feat: add FE Engage verification & XCDE report, sync upstream febb10b7b
+- sync(bot): upstream 67b5e6d2 merged, gates green, CI pin moved (daily)
+- update UPSTREAM_REF to 60b79da0e and fix _NSGetExecutablePath on Linux
+- [hap] update embedded changelog.json for v0.8.6
+- packing/gl: capture supplemental GLSL shaders during provisional GLSLC boot
+- host/audio: capture opt-in iOS and iPadOS microphone streams (#4424)
+- packing/nsp: stop before extraction when the selected SDK is older than 27.0
+- gui/builder: add RomFS mod folders to More Options (#4416)
+- nvn/shaders: move writable storage replay ranges off NvShader
+- gfx/nvn: run sb_fits in geometry_finish and verify DMSH_SB_FITS_FC on shader load
+- nvn/pso: read prewarm rows with legacy sparse=1 as normal draws (#4540)
+- host/arm32: separate font and movie memory, reuse ended thread memory (#4537)
+- gfx/nvn: end off-g_cb encoders locally without mutating replay-thread state (#4543)
+- host/hid: hook GetMouseState(MouseState*, const MouseHandle&) (#4542)
+- nvn/host: fix multi-queue frame regression, add NVN2 push patching, skip unchanged gmem_map rebuilds, and gate busy-GPU pass splits
+- nvn/owner: prune idle unheld buffer textures and batch-compact sharing cells (#4523)
+- games/0400BB80271AE000: add Dragon's Dogma 2: Dark Arisen (Switch 2) profile
+- gfx/nvn: elide unread/fullscreen loads, index sparse maps, reuse NVN2 arg blocks
+- tools/patches: avoid Python 3.14 memoryview.index in Sword/Shield locator
+- gfx/shaders: wrap discard-before-loop with convergent ops in simd_all (#4513)
+- games/040078001CCF6000: add STREET FIGHTER 6 (Switch 2) profile and RE Engine SDF layout
+- host/hid: keep a split Joy-Con's npad when controllers come and go
+- host/movie: end the stream's size and format at Stop, not only at Reset (PR #4521)
+- host/thread: keep another loop's clock wait out of the followed one
+- opengl: submit a query's open command buffer when it is polled (PR #4535)
+- host/net: settle a network request asked only by IsNetworkAvailable (PR #4526)
+- nvn/fstep: number presents across windows as Metal does (PR #4522)
+- ios/swkbd: keep OK disabled until text meets minimum length (PR #4519)
+- host/haptics: end an interruption when the app is active again (PR #4517)
+- host/ldn: drop a SyncNetwork that comes after the station's stop (PR #4534)
+- host/aoc: read the DLC folder once when several threads ask
+- tests/build: decouple dmsh_chain.h and parallelize host tests
+- nvn/textures: compute NVN ZCull storage size with Tegra X1 formula
+- gfx/nvn: specialize dm_sb_fits on auxiliary pipelines and hoist mesh function constants
+- host/movie: configure a decoder under the lock its threads use (PR #4536)
+- nvn/fill: stop keeping a buffer for every new fill value
+- vulkan/pass: resolve depth when an interrupted pass draws no more
+- host/codec: give an end of stream without a picture the last picture's time
+- games/0400B3E026C64000: add SnowRunner (Switch 2) profile and Ounce SDC shader split
+- ohos: queue refreshed against upstream 67b5e6d2 (daily sync bot)
+- mac/input: derive Mac focus state and restore it when the quit prompt closes
+- nvn/ubd: detect deferred-write conflicts by physical backing
+- gfx/nvn: end the pass before a pre-fragment read of its own target
+- host/audio: quiesce consumer before OutputStream purge and AudioOut flush
+- games/040062C02722A000: add Super Meat Boy 3D (Switch 2) profile
+- host/save-sync: bind sync history to destination and shared app ID
+- nvn/shaders: compact shader metadata, defer c1 slices, and drop unused argument encoders
+- gfx/nvn: unify resource ownership and residency retirement in own_res_t
+- nvn/draw: check exact backing ranges in mdx_note_update
+
 ## v0.8.5 (2026-12-26)
 
 ### 新特性
