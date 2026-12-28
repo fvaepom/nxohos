@@ -14,6 +14,7 @@ from __future__ import annotations
 import ctypes
 import importlib.util
 import os
+import runpy
 import sys
 from pathlib import Path
 
@@ -137,13 +138,111 @@ def _run_pack_server(args: list[str]) -> int:
         sys.argv = old_argv
 
 
+def _harden_process_runtime() -> None:
+    """Ensure UTF-8 stdio/env and Windows signal shims before any worker or GUI runs."""
+    os.environ.setdefault("PYTHONUTF8", "1")
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w", encoding="utf-8", errors="replace")
+    elif hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w", encoding="utf-8", errors="replace")
+    elif hasattr(sys.stderr, "reconfigure"):
+        try:
+            sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    if sys.platform == "win32":
+        import signal
+
+        if not hasattr(signal, "SIGHUP"):
+            signal.SIGHUP = signal.SIGTERM
+        if not hasattr(signal, "SIGKILL"):
+            signal.SIGKILL = 9
+
+
+def _run_python_invocation(args: list[str]) -> int | None:
+    """Handle `sys.executable [-u|-B|...] <script.py|-m mod|-c code> ...` in frozen builds.
+
+    When porter / build_ipa_from_nsp spawns helper scripts (patch_nso.py, shader_split.py,
+    shader_vk.py, pack_game.py, make_ext_font.py, ...) via `sys.executable`, the frozen
+    Studio exe must execute them in-process instead of launching a second GUI window.
+    Returns an integer exit code if `args` was a Python invocation, else None.
+    """
+    i = 0
+    simple_flags = {"-u", "-B", "-E", "-s", "-S", "-O", "-OO", "-I"}
+    while i < len(args):
+        tok = args[i]
+        if tok in simple_flags:
+            i += 1
+            continue
+        if tok == "-X" and i + 1 < len(args):
+            i += 2
+            continue
+        break
+    if i >= len(args):
+        return None
+
+    head = args[i]
+    rest = args[i + 1 :]
+    old_argv = sys.argv
+    old_path = list(sys.path)
+    try:
+        if head == "-c" and rest:
+            code = rest[0]
+            sys.argv = ["-c", *rest[1:]]
+            ns = {"__name__": "__main__", "__package__": None}
+            exec(compile(code, "<string>", "exec"), ns)
+            return 0
+
+        if head == "-m" and rest:
+            mod = rest[0]
+            sys.argv = [mod, *rest[1:]]
+            runpy.run_module(mod, run_name="__main__", alter_sys=True)
+            return 0
+
+        if head.lower().endswith(".py"):
+            script = Path(head)
+            if not script.is_file():
+                print(f"[RED] helper script not found: {script}", file=sys.stderr)
+                return 2
+            script_abs = script.resolve()
+            from porter.paths import NXNATIVE
+
+            for extra in (
+                str(script_abs.parent),
+                str(NXNATIVE / "dm" / "tools"),
+                str(NXNATIVE / "dm" / "games"),
+                str(NXNATIVE / "dm" / "gfx" / "tools"),
+            ):
+                if extra not in sys.path:
+                    sys.path.insert(0, extra)
+            sys.argv = [str(script_abs), *rest]
+            runpy.run_path(str(script_abs), run_name="__main__")
+            return 0
+    except SystemExit as exc:
+        code = exc.code
+        if code is None:
+            return 0
+        if isinstance(code, int):
+            return int(code)
+        print(str(code), file=sys.stderr)
+        return 1
+    finally:
+        sys.argv = old_argv
+        sys.path[:] = old_path
+
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     import traceback
 
-    if sys.stdout is None:
-        sys.stdout = open(os.devnull, "w", encoding="utf-8")
-    if sys.stderr is None:
-        sys.stderr = open(os.devnull, "w", encoding="utf-8")
+    _harden_process_runtime()
 
     try:
         args = list(sys.argv[1:] if argv is None else argv)
@@ -155,11 +254,20 @@ def main(argv: list[str] | None = None) -> int:
             return _run_pack_server(args[1:])
         if args and args[0] == "--check-qt":
             return _check_qt()
+        py_rc = _run_python_invocation(args)
+        if py_rc is not None:
+            return py_rc
         configure_qt_runtime()
         from porter import gui
 
         return int(gui.launch_gui())
+    except SystemExit as exc:
+        code = exc.code
+        if code is None:
+            return 0
+        return int(code) if isinstance(code, int) else 1
     except Exception:
+        tb = traceback.format_exc()
         try:
             log_dir = Path(os.environ.get("APPDATA") or Path.home()) / "nx2ohos"
             log_dir.mkdir(parents=True, exist_ok=True)
@@ -171,9 +279,18 @@ def main(argv: list[str] | None = None) -> int:
                 f"QT_QPA_PLATFORM_PLUGIN_PATH={os.environ.get('QT_QPA_PLATFORM_PLUGIN_PATH', '')}\n"
                 f"QT_QPA_PLATFORM={os.environ.get('QT_QPA_PLATFORM', '')}\n\n"
             )
-            (log_dir / "studio_crash.log").write_text(diag + traceback.format_exc(), encoding="utf-8")
+            (log_dir / "studio_crash.log").write_text(diag + tb, encoding="utf-8")
         except OSError:
             pass
+        try:
+            sys.stderr.write(tb)
+            sys.stderr.flush()
+        except Exception:
+            pass
+        # Avoid PyInstaller windowed bootloader modal "Unhandled exception in script" dialogs
+        # hanging headless worker invocations or GUI startups.
+        if getattr(sys, "frozen", False):
+            return 1
         raise
 
 

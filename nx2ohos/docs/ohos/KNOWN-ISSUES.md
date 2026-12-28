@@ -328,3 +328,10 @@ Status: in place.
 * **Signature**: 3D 标题与 `New Game` 菜单可在 `DM_VK_POLLWAIT=1` 下稳定渲染（14–17 fps），但进入新游戏加载开场 3D 场景时必闪退，表现为：（1）`cannot get cq entries` → `Submit commandlist fail(13)` → `DMD_HIGPU_JOB_FAIL`；（2）非零拷贝模式下 `DevFileThread` 加载堆（`0x5dabdfa000 + 0x3cbd6000`）随机损坏（`xbrd` / `anmlib` / `game_action_binding` / `yvm2` / `IDCM` 递归栈溢出）；（3）开场 3D 过场首帧（pass 120–126，含 `SBUF` 顶点着色器如 `a707a7fa6f2a22f4` / `326774156628bda6`）触发 Maleoon 910 `DMD_HIGPU_PAGE_FAULT` → GPU 重置 → `vkQueueSubmit: -4 (VK_ERROR_DEVICE_LOST)`。
 * **Cause**: （1）单帧 137 个 RenderPass 撑爆 Maleoon 4096 项 CQ 环形队列（实验性按 24 Pass 分段 + 时间线轮询可消除）；（2）`nvn_dirty_protect` 对 971 MB 资源堆执行 3.7 万次 `mprotect(PROT_READ)` 与并发读盘冲突（关闭 `nvn_dirty` 后 0 次 guest 损坏）；（3）开场首帧 `DMD_HIGPU_PAGE_FAULT` 已排除 BDA、Bindless、`DYN_SSBO`、`PERSIST_SET`、`robustBufferAccess` 及全部 Maleoon 优化开关，具体触发 Draw/资源待后续二分定位。
 * **Status**: **Blocked（无法运行）**，详见 [VERIFY-2026-12-27-XCDE-Maleoon.md](VERIFY-2026-12-27-XCDE-Maleoon.md)。
+
+## (x) HarmonyOS 系统 OTA 后全部游戏启动即闪退：`FATAL main mprotect text` / `TEMPJITALLOW not in ATM` (2026-12-28)
+
+* **Signature**: 设备 OTA 升级系统（如 `HBN-AL80` 从 `7.0.0.111` 升至 `7.0.0.130`）后，库中**所有游戏**一点启动即在加载 `main` 时 `SIGABRT`（exit `134`）：`hilog -x -T dmhost` 报 `[dm] FATAL main mprotect text`，系统日志伴随 `C01120/foundation/BMS: TEMPJITALLOW not in ATM` 与 `C05A06/dev.eden_emu.ohos/CODE_SIGN: [XpmIoctl]:Ioctl cmd 40087803 failed: Invalid argument (ignore)`。
+* **Cause**: 普通 DevEco 自动签名 debug 包（不含 `ohos.permission.kernel.ALLOW_WRITABLE_CODE_MEMORY` ACL）依赖系统在安装时向 ATM（AccessTokenManager）授予的临时 JIT 放行（`TEMPJITALLOW`），才允许对匿名页执行 `mprotect(..., PROT_READ | PROT_EXEC)`；系统 OTA 会清除旧装 debug 包的该项临时授权。
+* **Fix / Workaround**: 无需清数据或卸载，直接使用 `hdc file send` + `bm install -p /data/local/tmp/nx2a-e -r -w 600` 覆盖重装一次已签名 HAP，BMS/ATM 会重新注册调试包权限，所有游戏立即恢复正常（沙箱内游戏数据与存档不受影响）。
+* **Status**: documented & verified on device (`HBN-AL80` / HarmonyOS `7.0.0.130`).

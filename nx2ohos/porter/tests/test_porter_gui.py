@@ -296,3 +296,134 @@ def test_pyi_runtime_hook_and_adversarial_smoke_helper(tmp_path: Path, monkeypat
     assert env["QT_QPA_PLATFORM"] == "xcb"
     assert env["QT_QPA_PLATFORM_PLUGIN_PATH"] == r"C:\nonexistent_qt6\plugins\platforms"
     assert "Python" not in env["PATH"]
+
+
+def test_studio_entry_helper_script_dispatch_and_frozen_error_handling(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    import signal
+    import sys
+
+    from porter import studio_entry
+
+    # 1. Helper script invocation (with and without -u) runs in-process without launching GUI
+    out_file = tmp_path / "out.txt"
+    helper = tmp_path / "fake_patch_nso.py"
+    helper.write_text(
+        "import sys\n"
+        "from pathlib import Path\n"
+        f"Path({str(out_file)!r}).write_text('|'.join(sys.argv[1:]) + '\\ufffd', encoding='utf-8')\n"
+        "if '--fail' in sys.argv:\n"
+        "    raise SystemExit(7)\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(gui, "launch_gui", lambda: (_ for _ in ()).throw(AssertionError("GUI must not launch")))
+    assert studio_entry.main(["-u", str(helper), "--target", "ohos"]) == 0
+    assert out_file.read_text(encoding="utf-8") == "--target|ohos\ufffd"
+    assert studio_entry.main([str(helper), "--fail"]) == 7
+
+    # 2. -c inline snippet works in frozen worker mode
+    c_out = tmp_path / "c_out.txt"
+    assert studio_entry.main(["-c", f"from pathlib import Path; Path({str(c_out)!r}).write_text('ok', encoding='utf-8')"]) == 0
+    assert c_out.read_text(encoding="utf-8") == "ok"
+
+    # 3. Frozen mode traps unhandled exceptions (logs studio_crash.log and returns 1, no modal popup crash)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setattr(cli, "main", lambda argv: (_ for _ in ()).throw(RuntimeError("boom")))
+    assert studio_entry.main(["--internal-porter", "doctor"]) == 1
+    crash_log = tmp_path / "nx2ohos" / "studio_crash.log"
+    assert crash_log.is_file() and "RuntimeError: boom" in crash_log.read_text(encoding="utf-8")
+
+    # 4. Windows SIGKILL shim is present and distinct from SIGTERM
+    if sys.platform == "win32":
+        assert hasattr(signal, "SIGKILL")
+        assert signal.SIGKILL != signal.SIGTERM
+
+
+def test_build_studio_exe_bundles_all_nxnative_trees_and_crypto(tmp_path: Path):
+    import importlib.util
+
+    bpath = gui.NXNATIVE.parent.parent / "scripts" / "build_studio_exe.py"
+    spec = importlib.util.spec_from_file_location("build_studio_exe_issue8", bpath)
+    assert spec and spec.loader
+    bmod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bmod)
+
+    cmd = bmod.build_pyinstaller_cmd(tmp_path, onefile=False)
+    joined = "\n".join(cmd)
+    for rel in (
+        "nxnative/dm/tools",
+        "nxnative/dm/games",
+        "nxnative/dm/gfx/tools",
+        "nxnative/dm/gfx/nvn",
+        "nxnative/dm/third_party/ryujinx",
+        "nxnative/dm/host",
+        "nxnative/dm/compat",
+        "nxnative/dm/ohos",
+        "nxnative/scripts",
+    ):
+        assert rel in joined, f"missing bundled subtree: {rel}"
+    assert "--collect-all" in cmd and "Crypto" in cmd
+    assert "Crypto.Cipher.AES" in cmd
+    assert "runpy" in cmd
+
+    # stage_nxnative_subset copies required sources while skipping build artifacts
+    fake_src = tmp_path / "src_nxnative"
+    (fake_src / "dm" / "host").mkdir(parents=True)
+    (fake_src / "dm" / "host" / "dm.h").write_text("// header\n", encoding="utf-8")
+    (fake_src / "dm" / "ohos" / "out").mkdir(parents=True)
+    (fake_src / "dm" / "ohos" / "out" / "libdmhost.so").write_bytes(b"ELF")
+    (fake_src / "dm" / "third_party" / "ryujinx" / "src" / "obj").mkdir(parents=True)
+    (fake_src / "dm" / "third_party" / "ryujinx" / "src" / "obj" / "junk.dll").write_bytes(b"MZ")
+    (fake_src / "dm" / "third_party" / "ryujinx" / "src" / "ok.cs").write_text("// cs\n", encoding="utf-8")
+
+    staged = bmod.stage_nxnative_subset(fake_src, tmp_path / "staged")
+    assert (staged / "dm" / "host" / "dm.h").is_file()
+    assert (staged / "dm" / "third_party" / "ryujinx" / "src" / "ok.cs").is_file()
+    assert not (staged / "dm" / "ohos" / "out").exists()
+    assert not (staged / "dm" / "third_party" / "ryujinx" / "src" / "obj").exists()
+
+
+def test_win_find_nx_extract_auto_builds_when_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import sys
+
+    from porter import paths, toolchain
+    from porter.upstream import nsp
+
+    if sys.platform != "win32":
+        pytest.skip("Windows-only nx_extract.exe auto-build fallback")
+
+    fake_repo = tmp_path / "nxnative"
+    src_dir = fake_repo / "dm" / "tools" / "nx_extract"
+    src_dir.mkdir(parents=True)
+    (src_dir / "Program.cs").write_text("// Program.cs\n", encoding="utf-8")
+    (src_dir / "nx_extract.csproj").write_text("<Project />\n", encoding="utf-8")
+    want_sha = nsp.nx_extract_source_sha(fake_repo)
+
+    monkeypatch.setenv("NX2A_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(toolchain, "find_dotnet", lambda: Path(r"C:\dotnet\dotnet.exe"))
+    monkeypatch.setattr(toolchain, "dotnet_root", lambda p: Path(r"C:\dotnet"))
+
+    published: list[list[str]] = []
+
+    def fake_run(cmd, **kwargs):
+        cmd_s = [str(c) for c in cmd]
+        if len(cmd_s) >= 2 and cmd_s[1] == "publish":
+            published.append(cmd_s)
+            out_idx = cmd_s.index("-o") + 1
+            out_dir = Path(cmd_s[out_idx])
+            out_dir.mkdir(parents=True, exist_ok=True)
+            (out_dir / "nx_extract.exe").write_bytes(b"MZ")
+            return subprocess.CompletedProcess(args=cmd, returncode=0, stdout="", stderr="")
+        if "--source-sha" in cmd_s:
+            return subprocess.CompletedProcess(args=cmd, returncode=0, stdout=want_sha + "\n", stderr="")
+        raise AssertionError(f"unexpected subprocess.run: {cmd_s}")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    exe = nsp.find_nx_extract(fake_repo, {})
+    assert exe == paths.user_dir() / "tools" / "nx_extract" / "nx_extract.exe"
+    assert exe.is_file()
+    assert len(published) == 1
+    assert "-p:PublishAot=false" in published[0]
+    assert "-p:PublishSingleFile=true" in published[0]

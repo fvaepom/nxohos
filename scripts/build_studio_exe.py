@@ -71,6 +71,43 @@ def generate_studio_ico(dest: Path) -> Path:
 
 _POSIX_ONLY = {"fcntl", "termios", "pwd", "grp", "resource", "readline", "tty", "pty", "posix", "tkinter", "curses", "syslog"}
 
+BUNDLE_NXNATIVE_DIRS: tuple[str, ...] = (
+    "dm/tools",
+    "dm/games",
+    "dm/gfx/tools",
+    "dm/gfx/nvn",
+    "dm/third_party/ryujinx",
+    "dm/host",
+    "dm/compat",
+    "dm/ohos",
+    "scripts",
+)
+
+_STAGE_SKIP_DIRS = {"bin", "obj", "out", ".hvigor", "oh_modules", "__pycache__", "cov", ".pytest_cache"}
+_STAGE_SKIP_SUFFIXES = {".pyc", ".pyo", ".hap", ".so", ".o"}
+
+
+def stage_nxnative_subset(src_root: Path, dst_root: Path) -> Path:
+    """Copy required nxnative subtrees into a clean staging directory, excluding build artifacts."""
+    if dst_root.exists():
+        shutil.rmtree(dst_root)
+    dst_root.mkdir(parents=True, exist_ok=True)
+
+    def _ignore(directory: str, names: list[str]) -> set[str]:
+        ignored: set[str] = set()
+        for name in names:
+            if name in _STAGE_SKIP_DIRS:
+                ignored.add(name)
+            elif Path(name).suffix.lower() in _STAGE_SKIP_SUFFIXES:
+                ignored.add(name)
+        return ignored
+
+    for rel in BUNDLE_NXNATIVE_DIRS:
+        src = src_root / rel
+        if src.is_dir():
+            shutil.copytree(src, dst_root / rel, ignore=_ignore)
+    return dst_root
+
 
 def discover_dynamic_stdlib_imports() -> list[str]:
     """Scan bundled nxnative Python scripts via AST so PyInstaller includes every stdlib module they import."""
@@ -102,11 +139,19 @@ def build_pyinstaller_cmd(
     out_dir: Path,
     ico_path: Path | None = None,
     onefile: bool = False,
+    nxnative_root: Path | None = None,
 ) -> list[str]:
     sep = ";" if os.name == "nt" else ":"
     work_dir = out_dir / "build"
     spec_dir = out_dir / "spec"
     dist_dir = out_dir / "dist"
+    nx_root = nxnative_root if nxnative_root is not None else NXNATIVE
+
+    add_data_args: list[str] = []
+    for rel in BUNDLE_NXNATIVE_DIRS:
+        src = nx_root / rel
+        if src.is_dir():
+            add_data_args.extend(["--add-data", f"{src}{sep}nxnative/{rel}"])
 
     cmd = [
         sys.executable,
@@ -126,18 +171,13 @@ def build_pyinstaller_cmd(
         str(work_dir),
         "--specpath",
         str(spec_dir),
-        "--add-data",
-        f"{NXNATIVE / 'dm' / 'tools'}{sep}nxnative/dm/tools",
-        "--add-data",
-        f"{NXNATIVE / 'dm' / 'games'}{sep}nxnative/dm/games",
-        "--add-data",
-        f"{NXNATIVE / 'dm' / 'gfx' / 'tools'}{sep}nxnative/dm/gfx/tools",
-        "--add-data",
-        f"{NXNATIVE / 'scripts'}{sep}nxnative/scripts",
+        *add_data_args,
         "--collect-submodules",
         "porter",
         "--collect-all",
         "qfluentwidgets",
+        "--collect-all",
+        "Crypto",
         "--hidden-import",
         "PyQt5.sip",
         "--hidden-import",
@@ -146,6 +186,12 @@ def build_pyinstaller_cmd(
         "lz4.block",
         "--hidden-import",
         "backports.zstd",
+        "--hidden-import",
+        "Crypto.Cipher.AES",
+        "--hidden-import",
+        "Crypto.Util.Counter",
+        "--hidden-import",
+        "runpy",
         "--collect-submodules",
         "fontTools",
         *[arg for mod in discover_dynamic_stdlib_imports() for arg in ("--hidden-import", mod)],
@@ -245,7 +291,9 @@ def main(argv: list[str] | None = None) -> int:
 
     out_dir = Path(args.out).resolve()
     ico_path = out_dir / f"{APP_NAME}.ico"
+    stage_root: Path | None = None
     if not args.dry_run:
+        stage_root = stage_nxnative_subset(NXNATIVE, out_dir / "stage_nxnative")
         try:
             generate_studio_ico(ico_path)
             print(f"icon: {ico_path}")
@@ -253,7 +301,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"warn: could not generate .ico ({exc}), continuing without custom exe icon")
             ico_path = None
 
-    cmd = build_pyinstaller_cmd(out_dir=out_dir, ico_path=ico_path, onefile=args.onefile)
+    cmd = build_pyinstaller_cmd(out_dir=out_dir, ico_path=ico_path, onefile=args.onefile, nxnative_root=stage_root)
     if args.dry_run:
         print(" ".join(cmd))
         return 0

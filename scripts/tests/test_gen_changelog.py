@@ -83,15 +83,25 @@ def test_collect_and_render(tmp_path: Path):
 
 
 def test_main_outputs_files_and_notes(tmp_path: Path, capsys):
-    sample = [{"version": "v0.3.0", "date": "2026-12-10", "sections": [{"key": "feat", "title": "新特性", "items": ["x"]}]}]
+    sample = [
+        {"version": "v0.3.0", "date": "2026-12-10", "sections": [{"key": "feat", "title": "新特性", "items": ["x"]}]},
+        {"version": "v0.2.0", "date": "2026-12-01", "sections": [{"key": "fix", "title": "问题修复", "items": ["y"]}]},
+    ]
     md_out = tmp_path / "CHANGELOG.md"
     json_out = tmp_path / "rawfile" / "changelog.json"
     with mock.patch.object(gen_changelog, "collect_releases", return_value=sample):
         rc = gen_changelog.main(["--md-out", str(md_out), "--json-out", str(json_out)])
         assert rc == 0
         assert md_out.exists()
+        assert "## v0.2.0" in md_out.read_text(encoding="utf-8")
         data = json.loads(json_out.read_text(encoding="utf-8"))
-        assert data["releases"][0]["version"] == "v0.3.0"
+        # Default --json-limit=1 embeds only the latest release as a compact offline fallback
+        assert [r["version"] for r in data["releases"]] == ["v0.3.0"]
+
+        rc_all = gen_changelog.main(["--md-out", str(md_out), "--json-out", str(json_out), "--json-limit", "0"])
+        assert rc_all == 0
+        data_all = json.loads(json_out.read_text(encoding="utf-8"))
+        assert [r["version"] for r in data_all["releases"]] == ["v0.3.0", "v0.2.0"]
 
         rc2 = gen_changelog.main(["--notes", "v0.3.0"])
         assert rc2 == 0

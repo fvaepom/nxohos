@@ -167,6 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--notes", default="", help="Print Markdown release notes for a single version tag and exit")
     ap.add_argument("--md-out", default=str(DEFAULT_MD), help="Markdown output path")
     ap.add_argument("--json-out", default=str(DEFAULT_JSON), help="JSON output path for HAP rawfile")
+    ap.add_argument("--json-limit", type=int, default=1, help="Max recent releases embedded in rawfile/changelog.json (0 = all)")
     args = ap.parse_args(argv)
 
     releases = collect_releases(next_tag=args.next_tag, next_date=args.next_date)
@@ -178,13 +179,14 @@ def main(argv: list[str] | None = None) -> int:
     md_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.write_text(render_markdown(releases), encoding="utf-8")
 
+    embedded = releases[: args.json_limit] if args.json_limit > 0 else releases
     json_path = Path(args.json_out)
     json_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(
-        json.dumps({"releases": releases}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"releases": embedded}, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
-    print(f"changelog: wrote {len(releases)} release(s) to {md_path} and {json_path}")
+    print(f"changelog: wrote {len(releases)} release(s) to {md_path} and {len(embedded)} release(s) to {json_path}")
     return 0
 
 

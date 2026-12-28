@@ -31,6 +31,26 @@ def _win_short_path(path: Path) -> str:
     return s
 
 
+def _harden_utf8_and_signals() -> None:
+    """Force UTF-8 I/O and define POSIX signal shims on Windows before user code runs."""
+    os.environ.setdefault("PYTHONUTF8", "1")
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+    for stream_name in ("stdout", "stderr"):
+        stream = getattr(sys, stream_name, None)
+        if stream is not None and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+    if sys.platform == "win32":
+        import signal
+
+        if not hasattr(signal, "SIGHUP"):
+            signal.SIGHUP = signal.SIGTERM
+        if not hasattr(signal, "SIGKILL"):
+            signal.SIGKILL = 9
+
+
 def _harden_qt_runtime() -> None:
     if os.name != "nt":
         return
@@ -81,4 +101,5 @@ def _harden_qt_runtime() -> None:
         os.environ.pop("QT_QPA_PLATFORM", None)
 
 
+_harden_utf8_and_signals()
 _harden_qt_runtime()

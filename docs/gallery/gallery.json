@@ -1,14 +1,40 @@
 {
   "device": {
     "model": "HUAWEI Pura 70 Pro+ (HBN-AL80)",
-    "os": "HarmonyOS 7.0.0.111 (SP10C00E111R5P2)",
+    "os": "HarmonyOS 7.0.0.130",
     "api": 26,
     "gpu": "Maleoon 910",
     "resolution": "2844 x 1260",
-    "hdc": "192.168.2.158:42213"
+    "hdc": "192.168.2.158:59681"
   },
-  "generated": "2026-12-27",
+  "generated": "2026-12-29",
   "entries": [
+    {
+      "id": "acnh",
+      "title": "Animal Crossing: New Horizons",
+      "title_id": "01006F8002326000",
+      "console": "Switch 1",
+      "status": "verified",
+      "verified_on": "2026-12-29 02:13",
+      "sdk": "NintendoSDK (64-bit, Nintendo EPD Park, v983040 / 1.6.0 + 2 DLC)",
+      "modules": "main, subsdk0 (NintendoSDK_movie), sdk",
+      "shader_chain": "9228/9228 SPIR-V",
+      "guest_as": "Switch 1 (4.00 GiB reserve, 3.09 GiB heap)",
+      "depth_mode": "near=-w (GL default)",
+      "present": "60 Hz, interval mode game (interval 2 / 30 fps cap, 1280x720 crop)",
+      "fps": {
+        "peak": 32,
+        "mean": 15.0,
+        "best_frame_ms": 33.3,
+        "samples": 1307,
+        "note": "启动/加载达原版锁帧上限 30–32 fps（33.3 ms），3D 无人岛移居套餐办理柜台（豆狸/粒狸对话）稳态 14–15 fps（中位 15 fps，p50 76.7 ms），连续运行 32 分钟零崩溃、0 缺失着色器"
+      },
+      "shots": [
+        { "file": "shot_counter.jpeg", "caption": "无人岛移居套餐办理柜台（15 FPS · 74.7 ms · 豆狸/粒狸 3D 角色、海报、柜台与英文对话框渲染清晰完整）" }
+      ],
+      "log": "",
+      "notes": "Switch 1 实机一次跑通（Base v0 + Update 1.6.0 / v983040 + 2 DLC，从上游 3.0.3 profile 派生打包，7.15 GB AnimalCrossingNewHorizons.nxpk，9,228/9,228 SPIR-V 着色器全量翻译）。零宿主改动直接通过通用 Runtime HAP 跑通，连续运行 32 分钟（1,307 次每秒采样）零崩溃、零着色器缺失，豆狸/粒狸柜台 3D 画面色彩与文字完整准确，48 kHz 立体声音频正常输出。"
+    },
     {
       "id": "feengage",
       "title": "Fire Emblem Engage",

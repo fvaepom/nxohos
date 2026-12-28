@@ -54,11 +54,11 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 
 | 指标 | 当前实况 |
 |---|---|
-| **已收录游戏 Profile** | **790 款**（Switch 1：**709** 款 · Switch 2：**81** 款 · 真机认证：**10** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
+| **已收录游戏 Profile** | **805 款**（Switch 1：**715** 款 · Switch 2：**90** 款 · 真机认证：**11** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
 | **最新真机认证（Switch 2）** | **塞尔达传说：时之笛（Switch 2 独占重制）**（`0400486024DEC000`）— 标题与开场 AV1 过场 **17–23 fps**（峰值 **36 fps / 28.8 ms**）、3D 科奇里森林与大德库树完整出图（体积光雾、水面反射、萤火虫与字幕全部正常），连续运行 **19 分钟 / 6,377+ 帧**零崩溃、零 RSS 强杀（`VmRSS 4.13 GB`，拆分持久化 Bindless 描述符集将 CPU 描述符写入由 `708 ms` 压至 `77 ms`，`DM_RENDER_SCALE=0.5` 下 3D 实机 `1.5–2.5 fps`），见 [排查与交接经验文档](nx2ohos/docs/ohos/HANDOFF-2026-12-20-OoT-Switch2-Maleoon.md)；**Fast Fusion**（`040041E0212AE000`）— 峰值 **62 fps** · 最佳帧时 **16.6 ms** · 均帧 **34.8 fps**（赛道 120s 稳态 **9–12 fps** 无崩溃/无强杀） |
-| **最新真机认证（Switch 1）** | **火焰纹章 Engage**（`0100A6301214E000`）— v1.0.0（`13.28 GB` / `9,003` 着色器），1080p VP9 开场过场 **60 fps（17 ms）**、标题 **22–30 fps**、3D 角色与序章 **12–19 fps**，修复 `CPU_UNCACHED` UBO 回拷黑屏/白块、VP9 过场蓝屏并落地鸿蒙原生 `swkbd` 软键盘弹窗，见 [火焰纹章 Engage 真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-27-FEEngage-Maleoon.md)（同期完成 *异度神剑 终极版* 深度排查并记录 [XCDE 排查报告](nx2ohos/docs/ohos/VERIFY-2026-12-27-XCDE-Maleoon.md)）；**任天堂明星大乱斗 特别版**（`01006A800016E000`）— v9.0.2 + 76 DLC（`16.69 GB` 大包 / `32,107` 着色器），开场动画 **44 fps**（峰值 **60 fps**）、主菜单 **33–40 fps**、DK vs 皮卡丘实机对战 **27–34 fps**，修复 >8 GiB tar 导入、`spv_strip_viewport_layer` 黑屏、多池贴图重映射并接入 `OH_VideoDecoder` H.264 后端，见 [大乱斗真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-26-SSBU-Maleoon.md)；**超级马力欧兄弟 惊奇**（`010015100B514000`）— v0 一次打包零改代码直通 Flower Kingdom 实机关卡，加载峰值 **58–60 fps**、标题/角色界面 **19–22 fps（p50 53.1 ms）**、1080p 关卡实机 **8–9 fps**，音频 0 underrun，见 [惊奇真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-25-SMBW-Maleoon.md)；**马力欧赛车8 豪华版（首款 32 位 ARM32）**（`0100152000022000`）— v1.7.1（ARM32 / SDK 4.4.0）实机跑通单人大奖赛 3D 竞速，`1920×1080` 主机模式 **16–22 fps（p50 63.1 ms）**，见 [马车 8 真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-25-MK8D-Maleoon.md)；**超级马力欧 奥德赛**（`0100000000010000`）— 标题 **20–21 fps**、帽之国 `1600×900` **10–12 fps**，见 [奥德赛真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-24-SMO-Maleoon.md)；**塞尔达传说：王国之泪**（峰值 **61 fps** · 洞穴 **5–6 fps**）；**塞尔达传说：旷野之息**（峰值 **53 fps** · 台地 **8 fps**）；**Celeste（蔚蓝）**（峰值 **61 fps** · 第一章 **36 fps** 零闪烁） |
+| **最新真机认证（Switch 1）** | **集合啦！动物森友会**（`01006F8002326000`）— v1.6.0 + 2 DLC（`7.15 GB` / `9,228` 着色器），零改代码一次跑通，启动/加载达原版 30 fps 锁帧上限（峰值 **32 fps / 33.3 ms**）、3D 无人岛移居套餐办理柜台稳态 **14–15 fps（p50 76.7 ms）**，连续运行 **32 分钟**零崩溃、0 缺失着色器，见 [动森真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-29-ACNH-Maleoon.md)；**火焰纹章 Engage**（`0100A6301214E000`）— v1.0.0（`13.28 GB` / `9,003` 着色器），1080p VP9 开场过场 **60 fps（17 ms）**、标题 **22–30 fps**、3D 角色与序章 **12–19 fps**，修复 `CPU_UNCACHED` UBO 回拷黑屏/白块、VP9 过场蓝屏并落地鸿蒙原生 `swkbd` 软键盘弹窗，见 [火焰纹章 Engage 真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-27-FEEngage-Maleoon.md)（同期完成 *异度神剑 终极版* 深度排查并记录 [XCDE 排查报告](nx2ohos/docs/ohos/VERIFY-2026-12-27-XCDE-Maleoon.md)）；**任天堂明星大乱斗 特别版**（`01006A800016E000`）— v9.0.2 + 76 DLC（`16.69 GB` 大包 / `32,107` 着色器），开场动画 **44 fps**（峰值 **60 fps**）、主菜单 **33–40 fps**、DK vs 皮卡丘实机对战 **27–34 fps**，修复 >8 GiB tar 导入、`spv_strip_viewport_layer` 黑屏、多池贴图重映射并接入 `OH_VideoDecoder` H.264 后端，见 [大乱斗真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-26-SSBU-Maleoon.md)；**超级马力欧兄弟 惊奇**（`010015100B514000`）— v0 一次打包零改代码直通 Flower Kingdom 实机关卡，加载峰值 **58–60 fps**、标题/角色界面 **19–22 fps（p50 53.1 ms）**、1080p 关卡实机 **8–9 fps**，音频 0 underrun，见 [惊奇真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-25-SMBW-Maleoon.md)；**马力欧赛车8 豪华版（首款 32 位 ARM32）**（`0100152000022000`）— v1.7.1（ARM32 / SDK 4.4.0）实机跑通单人大奖赛 3D 竞速，`1920×1080` 主机模式 **16–22 fps（p50 63.1 ms）**，见 [马车 8 真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-25-MK8D-Maleoon.md)；**超级马力欧 奥德赛**（`0100000000010000`）— 标题 **20–21 fps**、帽之国 `1600×900` **10–12 fps**，见 [奥德赛真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-24-SMO-Maleoon.md)；**塞尔达传说：王国之泪**（峰值 **61 fps** · 洞穴 **5–6 fps**）；**塞尔达传说：旷野之息**（峰值 **53 fps** · 台地 **8 fps**）；**Celeste（蔚蓝）**（峰值 **61 fps** · 第一章 **36 fps** 零闪烁） |
 | **早期真机基线（Switch 1）** | **塞尔达传说：旷野之息**（`01007EF00011E000`）— 早期 Shrine 室内实机出图 **11 fps / 104.7 ms**，见 [G1.6 验证记录](ohos-port/docs/verify/G1.6-BOTW.md) |
-| **测试硬件平台** | **HUAWEI Pura 70 Pro+**（Kirin 9010 / Maleoon 910 GPU / HarmonyOS 7.0.0.111 / API 26） |
+| **测试硬件平台** | **HUAWEI Pura 70 Pro+**（Kirin 9010 / Maleoon 910 GPU / HarmonyOS 7.0.0.130 / API 26） |
 | **通用宿主 HAP 体积** | 约 **3–5 MB**（一个 HAP 跑所有游戏，游戏参数由 `.nxpk` 中的 `profile.tsv` 运行时加载） |
 | **上游侵入面与门禁** | 仅 **28** 个补丁维护上游差异 + **4 道 GitHub Actions CI 门禁** + **6 项离线不变量守卫** |
 
@@ -66,6 +66,16 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 
 <table>
   <tr>
+    <td width="50%" valign="top">
+      <a href="https://hashiqi12138.github.io/nxohos/gallery/#01006F8002326000">
+        <img src="docs/gallery/acnh/shot_counter.jpeg" alt="集合啦！动物森友会 · 鸿蒙真机实拍" />
+      </a>
+      <p align="center">
+        <strong>集合啦！动物森友会（Switch 1 实机认证）</strong><br />
+        <code>7.15 GB</code> · 零改代码直通 · 3D 办理柜台 <code>15 fps / 74.7 ms</code> · 连续 32 分钟零崩溃<br />
+        <a href="https://hashiqi12138.github.io/nxohos/gallery/#01006F8002326000">查看高清实拍 ↗</a> · <a href="nx2ohos/docs/ohos/VERIFY-2026-12-29-ACNH-Maleoon.md">验证报告 ↗</a>
+      </p>
+    </td>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100A6301214E000">
         <img src="docs/gallery/feengage/shot_movie.jpeg" alt="火焰纹章 Engage · 鸿蒙真机实拍" />
@@ -76,6 +86,8 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100A6301214E000">查看 2 张高清实拍 ↗</a> · <a href="nx2ohos/docs/ohos/VERIFY-2026-12-27-FEEngage-Maleoon.md">验证报告 ↗</a>
       </p>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100A6301214E000">
         <img src="docs/gallery/feengage/shot_3d.png" alt="火焰纹章 Engage · 3D 职业预览鸿蒙真机实拍" />
@@ -86,8 +98,6 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100A6301214E000">查看高清实拍 ↗</a> · <a href="nx2ohos/docs/ohos/VERIFY-2026-12-27-FEEngage-Maleoon.md">验证报告 ↗</a>
       </p>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#01006A800016E000">
         <img src="docs/gallery/ssbu/shot_movie.jpeg" alt="任天堂明星大乱斗 特别版 · 鸿蒙真机实拍" />
@@ -98,6 +108,8 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#01006A800016E000">查看高清实拍 ↗</a> · <a href="nx2ohos/docs/ohos/VERIFY-2026-12-26-SSBU-Maleoon.md">验证报告 ↗</a>
       </p>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#01007EF00011E000">
         <img src="docs/gallery/botw/shot_plateau_v085.jpeg" alt="塞尔达传说：旷野之息 · 初始台地最新鸿蒙真机实拍" />
@@ -108,8 +120,6 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#01007EF00011E000">查看高清实拍与原始日志 ↗</a> · <a href="nx2ohos/BOTW鸿蒙性能优化经验.md">性能优化复盘 ↗</a>
       </p>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#010015100B514000">
         <img src="docs/gallery/smbw/shot_ingame.jpeg" alt="超级马力欧兄弟 惊奇 · Flower Kingdom 鸿蒙真机实拍" />
@@ -120,6 +130,8 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#010015100B514000">查看 2 张高清实拍 ↗</a> · <a href="nx2ohos/docs/ohos/VERIFY-2026-12-25-SMBW-Maleoon.md">验证报告 ↗</a>
       </p>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100152000022000">
         <img src="docs/gallery/mk8d/shot_race.jpeg" alt="马力欧赛车8 豪华版 · 云端巡航 3D 鸿蒙真机实拍" />
@@ -130,8 +142,6 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100152000022000">查看高清实拍 ↗</a> · <a href="nx2ohos/docs/ohos/VERIFY-2026-12-25-MK8D-Maleoon.md">验证与调优报告 ↗</a>
       </p>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100000000010000">
         <img src="docs/gallery/smo/shot_cap.jpeg" alt="超级马力欧 奥德赛 · 帽之国鸿蒙真机实拍" />
@@ -142,6 +152,8 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100000000010000">查看 3 张高清实拍 ↗</a> · <a href="nx2ohos/docs/ohos/VERIFY-2026-12-24-SMO-Maleoon.md">验证与调优报告 ↗</a>
       </p>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#0400486024DEC000">
         <img src="docs/gallery/oot/shot_dekutree.jpeg" alt="塞尔达传说：时之笛（Switch 2）· 3D 科奇里森林与大德库树鸿蒙真机实拍" />
@@ -152,8 +164,6 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#0400486024DEC000">查看 3 张实拍与原始日志 ↗</a> · <a href="nx2ohos/docs/ohos/HANDOFF-2026-12-20-OoT-Switch2-Maleoon.md">排查与交接经验 ↗</a>
       </p>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100F2C0115B6000">
         <img src="docs/gallery/totk/shot_ingame.jpeg" alt="塞尔达传说：王国之泪 · 海拉鲁城堡地下 3D 洞穴鸿蒙真机实拍" />
@@ -164,6 +174,8 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100F2C0115B6000">查看 3 张高清实拍与原始日志 ↗</a>
       </p>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#01007EF00011E000">
         <img src="docs/gallery/botw/shot_plateau.jpeg" alt="塞尔达传说：旷野之息 · 初始台地大世界鸿蒙真机实拍" />
@@ -174,8 +186,6 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#01007EF00011E000">查看高清实拍与原始日志 ↗</a> · <a href="nx2ohos/BOTW鸿蒙性能优化经验.md">性能优化复盘 ↗</a>
       </p>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#040041E0212AE000">
         <img src="docs/gallery/fastfusion/shot_1.jpeg" alt="Fast Fusion · Switch 2 鸿蒙真机运行" />
@@ -186,6 +196,8 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="https://hashiqi12138.github.io/nxohos/gallery/#040041E0212AE000">查看 4 张高清实拍与原始日志 ↗</a>
       </p>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#01002B30028F6000">
         <img src="docs/gallery/celeste/shot_gameplay.jpeg" alt="Celeste · Switch 1 第一章鸿蒙真机实拍" />
@@ -196,6 +208,7 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <a href="nx2ohos/docs/ohos/POSTMORTEM-2026-12-09-CelesteFlickerDirtyRelease.md">阅读闪烁根因排查与修复复盘 ↗</a>
       </p>
     </td>
+    <td width="50%" valign="top"></td>
   </tr>
 </table>
 

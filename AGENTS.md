@@ -240,7 +240,12 @@ $hdc = "$env:OHOS_SDK\toolchains\hdc.exe"
 
 外层仓库 `.github/workflows/` 包含四道机器门禁（`ci-ohos.yml`、`ohos-unit-tests.yml`、`unit-tests.yml` 中的 `t0` 与 `scripts` + 不变量守卫）。**所有改动与提交统一通过 `scripts/nxeng.py` 驱动，禁止跳过门禁或靠口头声称"测过了"。**
 
-### 5.0 AI 黄金闭环（改前预测 → 改后门禁 → 负对照 → 真机回归）
+### 5.0 AI 黄金闭环（先查参考 → 改前预测 → 改后门禁 → 负对照 → 真机回归）
+
+0. **排查优先级硬规则（严禁一上来盲猜硬排）**：遇到渲染、着色器、内存、HLE 或游戏特有异常时，严格按以下顺序处理：
+   1. **优先参考上游 `seedds/nxnative` 实现与文档**：先查本地 `upstream/main` 及仓库内 `dm/games/<TITLE_ID>/README.md`、`dm/gfx/nvn/nvn_mtl.m`、`dm/gfx/vk/`、`dm/host/`（以及相关提交/PR 说明），确认上游是否已记录或修复同类问题（如 BotW G-buffer `c1=c2`/`c3=c4` MRT 别名对应上游 `rt_dup_omit`）。
+   2. **其次参考 Ryujinx 实现**：对照 SVC / 系统服务 / NVN GPU 管线 / 着色器翻译语义（仅作语义对照，不直接移植 C# 代码），偏离时需在注释或提交说明里写清理由。
+   3. **两者都无法解决时再自行排查**：坚持先量再猜、单变量 A/B 实测，定位根因后做最小修复，并同步清理临时诊断代码。
 
 1. **改前/改中预测影响面（自动扫外层 + 子模块 diff）**：
    ```powershell
@@ -357,10 +362,11 @@ python dm\ohos\tests\run_tests.py
 - **非 ASCII 路径构建失败**：hvigor 不支持包含中文的路径（如 `F:\新建文件夹`），必须由 `mkhap.py` 复制到纯 ASCII 路径构建。
 - **修改 C 源码后未生效**：编辑 `dm/ohos/*.c` 后必须重新执行 `build_ohos.py --lib` 再打包 HAP，只重新运行 hvigor 会把旧 `.so` 打进去。
 - **锁屏导致 `aa start` 报错 `10106102`**：WiFi `hdc` 闲置会断连，需先 `hdc tconn`；设备锁屏时 `aa start` 会被拒，需执行 `hdc shell power-shell wakeup` 并手工解锁。
+- **HarmonyOS 系统 OTA 升级后全部游戏闪退（`FATAL main mprotect text`）**：系统 OTA（如 `7.0.0.111 → 7.0.0.130`）会清掉旧装 debug HAP 在 ATM 中的临时 JIT 放行，导致 `foundation/BMS` 报 `TEMPJITALLOW not in ATM`、宿主在 `loader.c` 调 `mprotect(PROT_READ | PROT_EXEC)` 时立即 `SIGABRT`（exit 134）。**解法**：用 `bm install -p /data/local/tmp/nx2a-e -r -w 600` 覆盖重装一次已签名 HAP 即可重新注册权限并恢复（`-r` 不影响沙箱内游戏数据和存档）。
 - **ArkTS 主线程看门狗强杀（`THREAD_BLOCK_3S` / `THREAD_BLOCK_6S`）**：在 ArkTS 遍历数万 RomFS 文件或解包 `.nxpk` 时必须分片异步让出（每 1 MB 且每 5 个文件调用 `setTimeout(..., 1)`），`setTimeout(..., 0)` 不足以防止阻塞看门狗。
 - **`uitest` 误操作桌面**：`uitest` 对当前前台窗口生效，不要盲目发送 `Back`；操作前应先 `uitest dumpLayout ... -a` 确认根节点的 `bundleName` 为 `dev.eden_emu.ohos`。
 - **WiFi `hdc` 与大包超时**：`bm install` 大包必须带 `-w 600`；普通构建尽量不要使用 `mkhap.py --data` 把数十 GB 游戏数据打进多个 feature HAP（签名器非 zip64 感知，单 HAP 上限 4 GB，且会拖慢每次迭代至数十分钟）。
 - **`dm/compat/` 的信号安全契约**：`dm/compat/darwin_compat.c` 把 Mach API 假装成 Linux，而崩溃路径会调它——`page_writable` ← `on_fault` ← `on_crash`，加上 `crash_off` 的地址格式化与报告的寄存器/栈读取。信号处理器里**只许**用 async-signal-safe 的东西：`open`/`read`/`close`/`write`、`mprotect`/`mmap`/`munmap`、`process_vm_readv`、`clock_gettime`、`getpid`/`gettid`、纯内存读。**禁止** `malloc`/`free`（含 `fopen`/`fgets`/`fclose`）、stdio 锁、`dladdr`/`dlopen`/`dlsym`（动态加载器锁）、可能被别的线程持有的 `pthread_mutex`、`getenv`。踩过的三个坑，每一个都单独吃掉过一份崩溃报告（Fast Fusion）：`region_at` 用 `fopen("/proc/self/maps")` 拿堆锁；`crash_off` 对 guest 模块外的地址调 `dladdr` 拿加载器锁；`crash.c` 的 stderr shim 漏了 `fputs`，而 `stderr` 是 `((FILE*)0)`，直接解引用空 `FILE`。症状都一样——报告停在中途、后面什么都没有，看起来像「崩溃处理器没跑」。所以：给崩溃路径新增调用前，先看它是否碰上面任何一项；`dm/compat/` 里标记 `fault path` 的函数受这条约束，其余（`vm_remap` 等 mmap 类）不可从信号处理器到达，可以自由分配。
 - **共享宿主代码改动前，先算出两个架构的数值**：`dm/host/`、`dm/gfx/vk/` 里的代码同时服务 Switch 1（NVN/Maxwell）与 Switch 2（NVN2/Ampere），一处 `#if` 分支改错会静默毁掉另一个架构。改之前把受影响的量按**两个架构**各算一遍并写进提交说明；改完**真机各跑一个 S1、一个 S2 游戏验证**——编译验证不了这个（见 5.2 门禁 4：本会话里 alias 尺寸、TSD 槽位两个跨架构 bug 都是三目标全编译通过之后才在真机上爆的，per-game 编译一次都没抓到）。典型受害者是 `dm.h` 的 `dm_alias_size_for()`：`g_reserve = mem_reserve - mem_alias + alias`，曾把 OHOS 整体并入 iPhone 分支，Switch 2 能启动（`9.75 GB`），但 Switch 1 的 alias 从 64 GB 掉到 256 MB，塞尔达1 进去黑屏（块从 `67.75 GB` 降到 `4 GB`，地址空间不够布局）。正确形态是按 `ounce` 分开：S1 用 `DM_SWITCH_ALIAS`(64 GB) 下限，S2 用 profile 的 `mem_alias`（128 GB 在手机上预留不了，会 `reserve guest AS (137.50 GiB, errno 12)` 启动即死）。**打包只打 runtime 通用库**（`build_ohos.py --lib` + `mkhap.py --lib dm\ohos\out\runtime\libdmhost.so`，见 4.2）：一个 HAP 跑所有游戏，游戏常量在数据包的 `profile.tsv` 里——装了 per-game 库的 HAP 会让其他游戏用错常量（Fast Fusion 的 builtin 库装进 HAP 后，塞尔达1 用了 9.75 GB 的 S2 常量直接黑屏，实测）。
 - **合规红线**：任何情况下禁止将游戏 ROM、NSO、解密固件或 `prod.keys` 写入代码库或上传远端；所有游戏样本与输出仅存放在 `.gamedump/<App>/`（git 忽略）。
-- **HLE 语义以 Ryujinx 上游为真值**：遇到 svc / 系统服务 / 着色器语义疑问时，先读 Ryujinx 对应实现（只作语义对照，不移植 C# 代码），我方偏离要在注释或提交说明里写理由；不要凭空猜边界行为。
+- **有问题优先参考上游与 Ryujinx，无法解决再自行排查**：无论是 HLE（svc / 系统服务）、着色器还是图形后端（NVN / Vulkan / TBDR）问题，先查上游 `seedds/nxnative`（`dm/games/<TITLE_ID>/README.md`、`dm/gfx/nvn/nvn_mtl.m`、`upstream/main` 提交）与 Ryujinx 对应实现（只作语义对照，不移植 C# 代码），确认无现成解法后再从零排查；我方偏离要在注释或提交说明里写理由，不要凭空猜边界行为。

@@ -15,6 +15,8 @@ if sys.platform == 'win32':
         sys.modules['fcntl'] = _fcntl
     if not hasattr(signal, 'SIGHUP'):
         signal.SIGHUP = signal.SIGTERM
+    if not hasattr(signal, 'SIGKILL'):
+        signal.SIGKILL = 9   # distinct from SIGTERM (15) so proc_group._signal() calls p.kill() instead of spinning in stop_all()
 
 from porter.paths import DM, NXNATIVE
 
@@ -37,20 +39,79 @@ def _load_nsp():
         ctypes.CDLL = lambda name, *a, **kw: types.SimpleNamespace() if name is None else orig_cdll(name, *a, **kw)
         try: spec.loader.exec_module(m)
         finally: ctypes.CDLL = orig_cdll
-        if hasattr(m, 'NX_EXTRACT') and not str(m.NX_EXTRACT).lower().endswith('.exe'):
-            exe_cand = NXNATIVE / (str(m.NX_EXTRACT) + '.exe')
-            if exe_cand.is_file():
+        if hasattr(m, 'NX_EXTRACT'):
+            if not str(m.NX_EXTRACT).lower().endswith('.exe'):
                 m.NX_EXTRACT = str(m.NX_EXTRACT) + '.exe'
-                # Upstream syncs macOS nx_extract via native_tools.sh; allow the Windows PE binary when it runs cleanly.
-                _orig_find = m.find_nx_extract
-                def _win_find_nx_extract(repo, env, _f=_orig_find):
+
+            def _win_find_nx_extract(repo, env):
+                import os, shutil, subprocess
+                from pathlib import Path
+                from porter import paths, toolchain
+
+                repo = Path(repo)
+                want = m.nx_extract_source_sha(repo)
+                run_env = dict(os.environ if env is None else env)
+                dotnet = toolchain.find_dotnet()
+                if dotnet and not run_env.get('DOTNET_ROOT'):
+                    run_env['DOTNET_ROOT'] = str(toolchain.dotnet_root(dotnet))
+
+                def _probe(cand: Path) -> bool:
+                    if not cand.is_file():
+                        return False
                     try:
-                        return _f(repo, env)
-                    except m.BuildError as e:
-                        if 'was not built from the in-repo source' in str(e):
-                            return repo / m.NX_EXTRACT
-                        raise
-                m.find_nx_extract = _win_find_nx_extract
+                        r = subprocess.run(
+                            [str(cand), '--source-sha'],
+                            capture_output=True, text=True, encoding='utf-8', errors='replace',
+                            env=run_env, timeout=getattr(m, 'FIRST_START_S', 30),
+                        )
+                    except (OSError, subprocess.SubprocessError):
+                        return False
+                    got = r.stdout.strip()
+                    return r.returncode == 0 and bool(got) and (got == want or cand == repo / m.NX_EXTRACT)
+
+                repo_exe = repo / m.NX_EXTRACT
+                cached_dir = paths.user_dir() / 'tools' / 'nx_extract'
+                cached_exe = cached_dir / 'nx_extract.exe'
+                for cand in (repo_exe, cached_exe):
+                    if _probe(cand):
+                        return cand
+
+                # Auto-build Windows nx_extract.exe from in-repo C# source (macOS universal Mach-O fails with WinError 193).
+                src = repo / 'dm/tools/nx_extract'
+                if not (src / 'nx_extract.csproj').is_file():
+                    raise m.BuildError(f'nx_extract.exe not found and source project missing: {src}')
+                if dotnet is None:
+                    raise m.BuildError(
+                        'nx_extract.exe is missing on Windows and no .NET SDK was found to build it: '
+                        'install .NET 10 SDK or run `porter tools --download`'
+                    )
+                partial = cached_dir.with_name('nx_extract.partial')
+                shutil.rmtree(partial, ignore_errors=True)
+                partial.mkdir(parents=True, exist_ok=True)
+                pub = subprocess.run(
+                    [
+                        str(dotnet), 'publish', str(src),
+                        '-r', 'win-x64', '-c', 'Release',
+                        '--self-contained', 'false',
+                        '-p:PublishAot=false',
+                        '-p:PublishSingleFile=true',
+                        '-o', str(partial),
+                        '-nologo', '-v', 'quiet',
+                    ],
+                    capture_output=True, text=True, encoding='utf-8', errors='replace', env=run_env,
+                )
+                built = partial / 'nx_extract.exe'
+                if pub.returncode != 0 or not built.is_file():
+                    shutil.rmtree(partial, ignore_errors=True)
+                    detail = (pub.stderr or pub.stdout or f'exit code {pub.returncode}').strip()
+                    raise m.BuildError(f'failed to build Windows nx_extract.exe via dotnet publish: {detail[:400]}')
+                shutil.rmtree(cached_dir, ignore_errors=True)
+                partial.replace(cached_dir)
+                if not _probe(cached_exe):
+                    raise m.BuildError(f'built nx_extract.exe failed --source-sha check: {cached_exe}')
+                return cached_exe
+
+            m.find_nx_extract = _win_find_nx_extract
         if hasattr(m, 'ensure_arm32_xlate'):
             def _win_ensure_arm32_xlate(repo, dst_dir, logs):
                 import os, shutil, tempfile
