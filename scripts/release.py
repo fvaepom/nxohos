@@ -265,7 +265,7 @@ def main() -> int:
     run(["git", "branch", "-f", f"release/{tag}", "HEAD"], cwd=ROOT)
     run(["git", "push", "origin", f"release/{tag}"], cwd=ROOT)
     run(["git", "tag", "-a", tag, "-m", f"Release {tag}"], cwd=ROOT)
-    run(["git", "push", "origin", tag], cwd=ROOT)
+    run(["git", "push", "origin", tag], cwd=ROOT, env={"NX_RELEASE_SCRIPT": "1"})
 
     # 8. Wait for release.yml and attach dmhost-signed.hap
     wait_for_release_workflow(tag, repo=args.repo)

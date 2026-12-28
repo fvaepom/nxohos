@@ -236,6 +236,21 @@ $hdc = "$env:OHOS_SDK\toolchains\hdc.exe"
 
 ---
 
+### 4.5 流程四：版本发布（强约束）
+
+- **禁止手动 `git tag v* && git push origin v*` 发版**：GitHub Actions CI 未配置签名证书与 `OHOS_CLT_URL`，仅会构建 `libdmhost.so` / runtime tar / Studio EXE，不会生成已签名 HAP。
+- **统一入口**：所有发版必须通过 `scripts/release.py` 执行（自动跑全量门禁、生成 `CHANGELOG.md` 与内嵌 `changelog.json`、本机编签并校验 `dmhost-signed.hap`、打 tag 推送、等待 CI 完成后补传 HAP 并校验全部 Release 资产）：
+  ```powershell
+  python scripts\release.py --tag vX.Y.Z
+  # 若 tag 与 CI 已跑完、仅需补传签名 HAP 并校验：
+  python scripts\release.py --tag vX.Y.Z --upload-only
+  # 仅校验已发布 Release 资产完整性：
+  python scripts\release.py --tag vX.Y.Z --verify-only
+  ```
+- **机械卡点**：`python scripts\nxeng.py install-hooks` 安装的 `pre-push` 钩子会拦截任何未携带 `NX_RELEASE_SCRIPT=1` 的 `refs/tags/v*` 推送。
+
+---
+
 ## 5. CI 门禁与 AI 工程化强约束
 
 外层仓库 `.github/workflows/` 包含四道机器门禁（`ci-ohos.yml`、`ohos-unit-tests.yml`、`unit-tests.yml` 中的 `t0` 与 `scripts` + 不变量守卫）。**所有改动与提交统一通过 `scripts/nxeng.py` 驱动，禁止跳过门禁或靠口头声称"测过了"。**

@@ -98,3 +98,16 @@ def test_check_previous_tag_ancestor_raises_when_not_ancestor(monkeypatch):
     )
     with pytest.raises(RuntimeError, match="NOT an ancestor"):
         release.check_previous_tag_ancestor("v0.7.0")
+
+
+def test_pre_push_hook_blocks_manual_release_tag_push(tmp_path: Path):
+    import nxeng
+
+    (tmp_path / ".git" / "hooks").mkdir(parents=True)
+    ok, _ = nxeng.install_hooks(repo=tmp_path)
+    assert ok
+    hook = tmp_path / ".git" / "hooks" / "pre-push"
+    text = hook.read_text(encoding="utf-8")
+    assert "refs/tags/v*" in text
+    assert "NX_RELEASE_SCRIPT" in text
+    assert "scripts/release.py --tag" in text

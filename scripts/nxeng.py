@@ -603,6 +603,17 @@ def install_hooks(repo: Path = REPO, uninstall: bool = False) -> tuple[bool, str
     script = (
         "#!/bin/sh\n"
         f"{HOOK_MARKER}\n"
+        "while read local_ref local_sha remote_ref remote_sha; do\n"
+        "  case \"$local_ref\" in\n"
+        "    refs/tags/v*)\n"
+        "      if [ \"${NX_RELEASE_SCRIPT:-0}\" != \"1\" ]; then\n"
+        "        echo \"[BLOCKED] Do not push release tag $local_ref manually (skips signed HAP build & asset verification).\" >&2\n"
+        "        echo \"          Run: python scripts/release.py --tag ${local_ref#refs/tags/}\" >&2\n"
+        "        exit 1\n"
+        "      fi\n"
+        "      ;;\n"
+        "  esac\n"
+        "done\n"
         "PYTHONUTF8=1 python scripts/nxeng.py check --changed --fast\n"
     )
     hook.write_text(script, encoding="utf-8", newline="\n")
