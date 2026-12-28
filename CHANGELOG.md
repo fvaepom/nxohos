@@ -1,5 +1,94 @@
 # 更新日志 (Changelog)
 
+## v0.8.8 (2026-12-29)
+
+### 新特性
+- [vk,ohos] sync upstream d8470df77, port sRGB twin & present timeout, update app updater
+
+### 工程与维护
+- feat,docs: add ACNH verification, sync upstream d8470df77 & update release/studio tooling
+- host/threads: show Darwin thread ID in DM_HITCH_DUMP host stacks (#4622)
+- nvn/passdump: report the base instance for array draws (#4621)
+- nvn/geometry: report indirect triangle lists under the right reason (#4571)
+- nvn/gpuprof: log submit-thread CPU times and split multi-report timelines
+- nvn/pipelines: report the compiler after archive admission (#4623)
+- packing: match loaded modules as a set when reporting derived builds (#4569)
+- tools/prewarm: import inbox seed lists
+- gfx/tests: use args_dirty_ssbo_reg in t_pool_chunks size=0 SBUFP check
+- host/applets: keep presses made in an applet from the game (#4592)
+- nvn/pools: clear read marks on first registration into an empty slot
+- gfx/nvn: clamp bilinear DLSS fallback samples to input subrectangle (PR #4616)
+- packing: survey the version selected for a provisional build
+- gfx/tests: bind both shader stages in the large multi-draw fixture (PR #4603)
+- tools/regress: match Vulkan reflection rows to their Metal entry points
+- nvn/texdump: size DM_NVN_SNAPRAW rows from Metal pixel format (#4626)
+- nvn/pv_mesh: compact sparse index buffers in mesh fallback (PR #4613)
+- nvn/shaders: clear and restore ICB and bias-clamp state in look-ahead (PR #4607)
+- gfx/nvn: report zero wait for free present-snapshot slots (#4628)
+- mac/input: close the Home quit prompt when its last controller disconnects
+- gfx/tests: keep lean shader function in viewport mask fixture (PR #4604)
+- tools/patches: drop duplicate Unity 6000.0 FMOD OutputStream start
+- nvn/log: mark packaged-texture dirty misses as not checked when DM_NVN_DIRTYCHECK is off (#4597)
+- packing/nsp: check the heap again after a boot that stopped early (#4598)
+- nvn/mtl: split block-row gsb_temp_dst bands and isolate transient residency set
+- host/hid: drop presses made before a player is read (PR #4593)
+- host/arm32: hold a suspended 32-bit game's threads
+- host/movie: no late reads of a closed session, no late input after Reset
+- nvn/pso: trim pipeline archives with layer-writing vertex shaders (#4595)
+- nvn/pass: guard elided attachment loads and fix pass-end lookahead (PR #4602)
+- host/front: read the keyboard box's texts as UTF-8
+- host/swkbd: keep a text cut inside an emoji valid UTF-8
+- nvn/uniform: make short-UBO padding coherent with GPU writers
+- games/0400DBB02626E000: add HOT WHEELS INFINITE RUSH (Switch 2) and fix gsb_temp_dst residency OOM
+- gfx/nvn: detach pending AS relocations before in-place source mutation
+- nvn/render: preserve attachment loads across uncertain pass boundaries
+- rewriter/engine: verify register provenance in id Tech offline BLAS locator
+- gfx/tests: use non-twin overlapping format in t_mem_census
+- host/hid: check the Joy-Con sensor named by IsSixAxisSensorAtRest
+- nvn/gpuprof: count each compute dispatch encoded (#4572)
+- mac/launcher: lock the Cloud saves row while Play checks the save (#4584)
+- host/net: round partial milliseconds up in Select (PR #4573)
+- nvn/memory: count free pages once and release the host port (#4562)
+- host/nvn: optimize Unreal allocator CPU path and fullscreen stage-in pass load elision
+- nvn/texture: drop edge snapshots when GPU buffer allocation fails (#4570)
+- gfx/nvn: share packaged NvPkg across sRGB and linear twins
+- gfx/present: let finite acquire waits notice a silent display link (#4579)
+- host/touch: write Idle after a changed finger count cancels a gesture (#4586)
+- host/touch: forget taps made while docked when the mode changes (#4586)
+- packing/gl: keep the capture list when a derived profile refreshes (#4563)
+- vulkan/queries: size visibility buffer for in-query draws (#4587)
+- gui/game-page: keep what the game saved while the page was open
+- gfx/gl: end the pass when a framebuffer's attachment changes (#4588)
+- opengl: encode a waiting clear before an upload into its texture (#4589)
+- nvn/geometry: stop dirtying all argument stages after mesh draws
+- gfx/nvn: keep the run's count of unfit storage out of prewarm rows (#4583)
+- gfx/shaders: pack bit-cast floats as unsigned and guard non-finite values in fullscreen_tri
+- host/save-sync: bring the cloud's save in before ExtendSaveData
+- gfx/nvn: keep a replaced geometry pipeline alive for its submission
+- games/040010002804A000: add BRIGANDINE ABYSS (Switch 2) profile
+- games/01004240237F6000: add Biped 2 2.0.1 profile
+- gfx/nvn: GPU-encoded multi-draw ICB, trst prescan, and RT SBT pooling
+- games/010053B0117F8000: add Biped 1.1.0 profile
+- games/01005A901EE3E000: add Hyperdimension Neptunia Unlimited 1.03 profile
+- games/01006A300BA2C000: add Umineko When They Cry Saku 1.0.3 profile
+- host/movie: signal on release only when unblocking a full output port
+- gfx/shaders: make callable pool rewriting linear in MSL size (PR #4546)
+- games/010002401AE94000: add Tiny Thor 1.0.2 profile
+- packing/nsp: key shader split by decoder and profile values (#4556)
+- nvn: re-encode captures when binding ends their pass (PR #4559)
+- chain/gts: verify high word before unwrapping bindless constant handles
+- games/010052002641E000: add Neon Abyss 2 1.0.2 profile
+- games/totk: share ScreenPicker lifetime fix with Switch 2 Edition (#4558)
+- packing/nup: build a game from separate NUPs and changed-files updates (#4554)
+- packing/ipa: deflate large files in blocks on all cores (#4539)
+- host/tests: wait for audio playback before simulating a stall
+- games/0100BAB01113A000: add Neon Abyss 1.0.7 profile
+- nvn/rt: port Indiana Jones with RT VFTs, memory fixes, and sparse IB
+- gfx/nvn: skip OS-incompatible archives in Metal 4 admission
+- host/net: support offline IPv4 loopback TCP and unwrap SDK 21 socket tags (#4557)
+- games/0100E2D015DEA000: add River City Girls Zero profile and GL unpack/420pack fixes
+- docs/memory: record confirmed 8 GB Neo retest of eeb4d2e2d (#1281)
+
 ## v0.8.7 (2026-12-28)
 
 ### 问题修复
@@ -8,6 +97,8 @@
 - [vk,ohos] support attachment-less passes, storage image format aliasing, Maleoon depth fallback, and runtime SPIR-V Int64->uvec2 lowering
 
 ### 工程与维护
+- [release] prepare v0.8.7
+- [hap] update embedded changelog.json for v0.8.7
 - [ohos] exclude Mac-only nvn_arch_trim.c and refresh patches for upstream eeb4d2e2d
 - gfx/nvn: run 0.5 s drawn-over render-target sweep at 75% residency
 - nvn/pso: write Mac pipeline archives without their shader bitcode (#4541)
