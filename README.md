@@ -388,13 +388,14 @@ nxohos/
 
 ## 参与贡献
 
-欢迎鸿蒙原生开发、Vulkan / 着色器图形开发、Switch HLE 研究者以及真机测试者加入：
+欢迎鸿蒙原生开发、Vulkan / 着色器图形开发、Switch HLE 研究者以及真机测试者加入——详见 **[贡献指南（CONTRIBUTING.md）](CONTRIBUTING.md)** 与 **[贡献者名录（CONTRIBUTORS.md）](CONTRIBUTORS.md)**：
 
-1. **贡献真机验证数据**：使用自己的合法游戏备份跑通后，通过 `nxreport` 收集画面、帧率与日志，提 PR 补充至 `docs/gallery/`，点亮更多 **Verified** 条目。
+1. **贡献真机验证数据**：使用自己的合法游戏备份跑通后，通过 `nxreport` 收集画面、帧率与日志，提 PR 补充至 `nx2ohos/docs/ohos/` 与 `docs/gallery/`，点亮更多 **Verified** 条目。
 2. **代码贡献准则**：
    - 鸿蒙特有逻辑优先落在 `dm/ohos/` 等增量文件，保持上游补丁面最小化；
    - 单游戏调校参数写入 `dm/games/<title_id>/`，不污染通用宿主；
    - 提交前请运行 `python scripts/nxeng.py check --changed --fast` 确保所有不变量与单测全绿。
+3. **社区贡献致谢**：代码 PR、高质量真机实测与深度根因定位 Issue 均会收录至 [CONTRIBUTORS.md](CONTRIBUTORS.md)。
 
 ---
 

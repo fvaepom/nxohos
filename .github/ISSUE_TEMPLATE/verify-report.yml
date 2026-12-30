@@ -1,0 +1,50 @@
+name: 真机验证报告提交
+description: 分享游戏在 HarmonyOS 真机上的实测状态、帧率数据与截图（可纳入 VERIFY 报告与画廊）
+title: "【真机验证】<游戏名>（<设备/GPU>）— <Verified/Playable>"
+labels: ["device-verify"]
+body:
+  - type: dropdown
+    id: status
+    attributes:
+      label: 验证结论口径
+      options:
+        - Verified（可进入可玩场景 + 截图 + 帧率 + 连续运行日志）
+        - Playable / WIP（可玩但存在已知缺陷或依赖本地实验改动）
+        - Diagnosing（排查中，已定位部分线索）
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: 游戏名称 / Title ID / 版本 / build_id
+      placeholder: 例如：Mario Party Superstars (01006FE013472000), 1.0.0, main=08491776...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 设备 / GPU / 系统 / HAP 版本
+      placeholder: 例如：Pura 70 Pro+ (Maleoon 910) / HarmonyOS 7.0.0.130 (API 26) / HAP v0.8.8
+    validations:
+      required: true
+  - type: textarea
+    id: metrics
+    attributes:
+      label: 实测数据（帧率、帧时、时长、着色器命中、音频状态）
+      description: 尽量区分菜单 / 过场 / 实机场景，注明采样时长与是否崩溃。
+    validations:
+      required: true
+  - type: textarea
+    id: issues
+    attributes:
+      label: 已知问题与后续建议
+      description: 如有花屏、加载慢、音频欠载或本地临时补丁，请在这里说明。
+    validations:
+      required: false
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: 确认事项
+      options:
+        - label: 测试基于本人合法备份，未包含任何受版权保护的文件或密钥。
+          required: true

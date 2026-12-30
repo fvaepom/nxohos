@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 贡献指南（CONTRIBUTING.md）
+    url: https://github.com/hashiqi12138/nxohos/blob/main/CONTRIBUTING.md
+    about: 了解三层仓库边界、PR 拆分规范、门禁命令与真机报告口径
+  - name: Studio 使用指南
+    url: https://github.com/hashiqi12138/nxohos/blob/main/docs/STUDIO_GUIDE.md
+    about: Windows Studio 打包 .nxpk 与局域网无线导入三步手册
+  - name: 已知问题归档
+    url: https://github.com/hashiqi12138/nxohos/blob/main/nx2ohos/docs/ohos/KNOWN-ISSUES.md
+    about: 提 Issue 前可先确认是否已有已知问题或绕行方案
