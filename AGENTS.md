@@ -282,7 +282,10 @@ $hdc = "$env:OHOS_SDK\toolchains\hdc.exe"
    - `arkts_watchdog`：禁止在 ArkTS 中新增 `setTimeout(..., 0)`（既有技术债显式锁定，只许减不许增）。
    - `routes_and_specs`：校验全部 `scripts/routes/*.json`（强制含 `assert_screen`）与 `scripts/baselines/*.json` Schema。
    - `upstream_and_policy`：校验 `ci-ohos.yml` 的 40 位 `UPSTREAM_REF`、git 追踪文件合规红线（禁 ROM/NSO/keys/`.nxpk`）、补丁队列合法性与数量棘轮上限。
-3. **每款游戏自动起局、视觉判图、Missing Shader 闭环与双架构回归**：
+3. **测试回归与漏测补齐硬规则（严禁只修代码不补测试）**：
+   - 凡发现**测试回归**、**真机/线上逃逸 bug（测试未拦截）**或**测试未覆盖场景（含旧包/旧格式向后兼容）**，修复代码的同时**必须补充对应回归测试（正例 + 负对照）**，写入匹配的测试集（`ohos-port/host_tests/`、`dm/ohos/tests/`、`scripts/tests/` 或 `scripts/nxguards.py`），禁止仅靠口头说明或手动验证关闭问题。
+   - **优先放 OHOS 归属测试目录**：涉及 OHOS 特有兼容逻辑（如旧 `.nxpk` 缺少 `title_id`、`program\t0` 表头、tab 分隔 `modules`）时，优先补进 `ohos-port/host_tests/` 或 `dm/ohos/tests/`，避免为测试修改上游共享文件而增加补丁队列负担。
+4. **每款游戏自动起局、视觉判图、Missing Shader 闭环与双架构回归**：
    ```powershell
    python scripts\nxeng.py autoplay <TITLE_ID|游戏名> --save     # 无人工介入泛化自动起局，自动沉淀 scripts/routes/<tid>.json
    python scripts\nxeng.py vision image <shot.jpeg> [--ref base.jpeg] [--vlm]  # 满屏几何 + 花屏/偏色 + 参考相似度 + 可选 VLM 语义判图

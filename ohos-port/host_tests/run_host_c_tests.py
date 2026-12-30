@@ -72,6 +72,9 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copy2(NESTED / "dm" / "gfx" / "nvn" / "dmsh_abi.h", inc / "dmsh_abi.h")
         shutil.copy2(NESTED / "dm" / "ohos" / "spv_lower_int64.h", inc / "spv_lower_int64.h")
         shutil.copy2(NESTED / "dm" / "ohos" / "spv_lower_int64.c", work / "spv_lower_int64.c")
+        shutil.copy2(NESTED / "dm" / "gfx" / "vk" / "gfx_vk_core.c", work / "gfx_vk_core.c")
+        shutil.copy2(NESTED / "dm" / "gfx" / "vk" / "gfx_vk_tex.c", work / "gfx_vk_tex.c")
+        shutil.copy2(NESTED / "dm" / "gfx" / "vk" / "gfx_vk_exec.c", work / "gfx_vk_exec.c")
         shutil.copy2(HERE / "t_ohos_host_units.c", work / "t_ohos_host_units.c")
         shutil.copy2(HERE / "t_ohos_vk_units.c", work / "t_ohos_vk_units.c")
 

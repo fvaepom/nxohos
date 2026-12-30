@@ -1,12 +1,44 @@
 # 更新日志 (Changelog)
 
+## Unreleased (2026-12-29)
+
+### 工程与维护
+- [release] enforce scripts/release.py via pre-push hook and AGENTS.md
+- games/0400E5502720C000: add TRUXTON EXTREME (Switch 2) profile
+- chain/xlate: mark Ampere .STRONG.GPU/.STRONG.SYS storage buffers coherent (#4581)
+- games/01006F900BF8E000: add Everybody 1-2-Switch! 1.0.1 profile
+- tools/proc_group: propagate Exception instead of spinning in stop_all
+- games/01009B500007C000: add ARMS 5.5.1 profile
+- gfx/nvn: shrink sub-viewport passes, elide unused DS loads/clears, and use arena for inline updates
+- nvn/pools: keep deferred buffer textures on the buffer pool path (#4644)
+- host/vi: hook CreateRecordingLayer and route it off-screen (#4646)
+- games/0100D1B006744000: add Crash Bandicoot N. Sane Trilogy 1.0.0 and IGA v12 support
+- host/profile: separate profile, title, and program IDs and validate runtime profiles
+- tools/regress: share shader extraction dependency tracking and validation with packer
+- host/sysprof: sample the Mac's GPU clock, power and limits into a TSV (#1041)
+- nvn/timing: clear startup counters at the first present (PR #4631)
+- game: OCTOPATH TRAVELER 0 ASIA add the 1.0.5 profile (#933)
+- gfx/tests: advance the simulated fence in t_dlss_scaler (PR #4639)
+- nvn/replay: count read-only pool references once in --writes (#4633)
+- nvn/sync: count only successful newest-fence waits in wake delay
+- tools/tbdr: count colour bytes using the attached Metal format (#4635)
+- nvn/log: flush frame timings with call counting off
+- nvn/mtl: mirror all layers of a standalone colour clear to guest storage
+- chain/xlate: preserve the handle across bindless ULDC.64 loads (PR #4649)
+- opengl: add glClipControl's upper-left origin (#4648)
+- nvn/memory: include transient buffers in residency reports (#4641)
+- tools/regress: keep the prewarm list counts in the prebuild report (#4638)
+- games/04008D30269A4000: add SHINOBI: Art of Vengeance (Switch 2) profile
+
 ## v0.8.8 (2026-12-29)
 
 ### 新特性
 - [vk,ohos] sync upstream d8470df77, port sRGB twin & present timeout, update app updater
 
 ### 工程与维护
+- [release] prepare v0.8.8
 - feat,docs: add ACNH verification, sync upstream d8470df77 & update release/studio tooling
+- [hap] update embedded changelog.json for v0.8.8
 - host/threads: show Darwin thread ID in DM_HITCH_DUMP host stacks (#4622)
 - nvn/passdump: report the base instance for array draws (#4621)
 - nvn/geometry: report indirect triangle lists under the right reason (#4571)

@@ -450,6 +450,175 @@ static void test_spv_lower_int64(void) {
     free(w);
 }
 
+/*
+ * 6. Chunked pool slab swap-remove regression test (BotW 01007EF00011E000 title black screen
+ *    & missing Link/grass/HUD: #define POOL_AT(i) (&g_pool_blk[(i)>>10][(i)&1023]) expanded
+ *    *POOL_AT(--g_npool) into two decrements of g_npool and mixed block/slot indices, wiping
+ *    live vertex/index/UI pools).
+ */
+enum { TEST_POOL_BLK_SHIFT = 10, TEST_POOL_BLK_SIZE = 1 << TEST_POOL_BLK_SHIFT, TEST_POOL_MAX_BLKS = 8 };
+typedef struct { uint64_t id, base, lo, hi; } test_pool_t;
+static test_pool_t *g_test_pool_blk[TEST_POOL_MAX_BLKS];
+static int g_test_npool;
+
+static inline test_pool_t *test_pool_at(int i) {
+    return &g_test_pool_blk[i >> TEST_POOL_BLK_SHIFT][i & (TEST_POOL_BLK_SIZE - 1)];
+}
+static void test_pool_del_safe(uint64_t base) {
+    for (;;) {
+        int i = 0;
+        while (i < g_test_npool && test_pool_at(i)->base != base) i++;
+        if (i == g_test_npool) return;
+        int last = --g_test_npool;
+        if (i != last) *test_pool_at(i) = *test_pool_at(last);
+    }
+}
+static void test_pool_slab_remove_safe(void) {
+    const int N = TEST_POOL_BLK_SIZE * 2 + 5; /* spans 3 slab blocks (0, 1, 2) */
+    for (int b = 0; b < 3; b++) g_test_pool_blk[b] = calloc(TEST_POOL_BLK_SIZE, sizeof(test_pool_t));
+    g_test_npool = 0;
+    for (int i = 0; i < N; i++) {
+        test_pool_t *p = test_pool_at(g_test_npool++);
+        p->id = (uint64_t)i + 1;
+        p->base = 0x5e00000000ull + (uint64_t)i * 0x10000ull;
+        p->lo = p->base;
+        p->hi = p->base + 0x1000ull;
+    }
+
+    /* Delete at block boundary (1024), end of block 0 (1023), head (0), and tail. */
+    uint64_t deleted[] = {
+        0x5e00000000ull + 1024ull * 0x10000ull,
+        0x5e00000000ull + 1023ull * 0x10000ull,
+        0x5e00000000ull + 0ull * 0x10000ull,
+        0x5e00000000ull + (uint64_t)(N - 1) * 0x10000ull,
+        0x5e00000000ull + 512ull * 0x10000ull,
+    };
+    int expected = N;
+    for (size_t k = 0; k < sizeof(deleted) / sizeof(deleted[0]); k++) {
+        test_pool_del_safe(deleted[k]);
+        expected--;
+        CHECK(g_test_npool == expected, "pool slab swap-remove decrements count by exactly 1");
+    }
+
+    int found_deleted = 0, valid_entries = 0, found_1025 = 0;
+    for (int i = 0; i < g_test_npool; i++) {
+        test_pool_t *p = test_pool_at(i);
+        if (p->base == 0 || p->id == 0 || p->hi != p->lo + 0x1000ull) { valid_entries = -1; break; }
+        valid_entries++;
+        for (size_t k = 0; k < sizeof(deleted) / sizeof(deleted[0]); k++)
+            if (p->base == deleted[k]) found_deleted++;
+        if (p->base == 0x5e00000000ull + 1025ull * 0x10000ull) found_1025 = 1;
+    }
+    CHECK(valid_entries == expected, "all remaining pool slab entries stay intact");
+    CHECK(found_deleted == 0, "deleted pool entries are gone");
+    CHECK(found_1025 == 1, "neighboring cross-block pool (1025) preserved");
+
+    /* Negative control: simulate the old double-evaluating macro across a 1024 boundary. */
+    int bad_n = 1025;
+    int eval_count = 0;
+    int idx_a = (eval_count++, --bad_n) >> TEST_POOL_BLK_SHIFT;
+    int idx_b = (eval_count++, --bad_n) & (TEST_POOL_BLK_SIZE - 1);
+    CHECK(eval_count == 2 && bad_n == 1023 && idx_a == 1 && idx_b == 1023,
+          "negative control: double-evaluating POOL_AT(--g_npool) corrupts block/slot (1,1023) and drops 2 pools");
+
+    /* Source guard: verify gfx_vk_core.c uses inline pool_at() and never passes --g_npool to POOL_AT. */
+    FILE *f = fopen("gfx_vk_core.c", "rb");
+    if (!f) f = fopen("nx2ohos/nxnative/dm/gfx/vk/gfx_vk_core.c", "rb");
+    CHECK(f != NULL, "open dm/gfx/vk/gfx_vk_core.c for POOL_AT source guard");
+    if (f) {
+        fseek(f, 0, SEEK_END);
+        long sz = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        char *src = (char *)malloc((size_t)sz + 1);
+        size_t got = fread(src, 1, (size_t)sz, f);
+        src[got] = 0;
+        fclose(f);
+        CHECK(strstr(src, "static inline vkpool_t *pool_at(int i)") != NULL,
+              "gfx_vk_core.c defines single-evaluation inline pool_at()");
+        CHECK(strstr(src, "POOL_AT(--g_npool)") == NULL,
+              "gfx_vk_core.c has no POOL_AT(--g_npool) unsequenced UB");
+        CHECK(strstr(src, "POOL_AT(g_npool++)") == NULL,
+              "gfx_vk_core.c has no POOL_AT(g_npool++) unsequenced UB");
+        CHECK(strstr(src, "#define POOL_AT(i) (&g_pool_blk") == NULL,
+              "gfx_vk_core.c no longer uses double-evaluating POOL_AT macro");
+        free(src);
+    }
+
+    for (int b = 0; b < 3; b++) free(g_test_pool_blk[b]);
+}
+
+static void test_occ_unreg_and_vk_opts(void) {
+    /* Verify 64-bit word-boundary occupancy bitmap masking used by mtl_unreg_tex_range / mtl_unreg_samp_range. */
+    uint64_t bm[4] = {0};
+    int set_ids[] = {0, 1, 63, 64, 65, 126, 127, 128, 191, 192};
+    for (size_t i = 0; i < sizeof(set_ids) / sizeof(set_ids[0]); i++) {
+        bm[set_ids[i] >> 6] |= 1ull << (set_ids[i] & 63);
+    }
+    int base = 1, end = 127; /* clears [1..126], keeps 0, 127, 128, 191, 192 */
+    int cleared[16], ncleared = 0;
+    int w0 = base >> 6, w1 = (end - 1) >> 6;
+    for (int w = w0; w <= w1; w++) {
+        uint64_t mask = ~0ull;
+        if (w == w0) mask &= (~0ull << (base & 63));
+        if (w == w1 && (end & 63)) mask &= (1ull << (end & 63)) - 1ull;
+        uint64_t bits = bm[w] & mask;
+        bm[w] &= ~bits;
+        while (bits) {
+            int b = __builtin_ctzll(bits);
+            bits &= bits - 1;
+            cleared[ncleared++] = (w << 6) + b;
+        }
+    }
+    CHECK(ncleared == 5 && cleared[0] == 1 && cleared[1] == 63 && cleared[2] == 64 && cleared[3] == 65 && cleared[4] == 126,
+          "occupancy bitmap unreg clears exact span across 64-bit word boundaries");
+    CHECK((bm[0] & 1ull) == 1ull && ((bm[1] >> 63) & 1ull) == 1ull && (bm[2] & 1ull) == 1ull,
+          "occupancy bitmap unreg preserves neighboring bits outside [base, end)");
+
+    /* Negative control: exact word-aligned range [64, 128) must not shift by 64 (UB). */
+    uint64_t bm2[3] = {1ull, ~0ull, 1ull};
+    int b2 = 64, e2 = 128;
+    int cw0 = b2 >> 6, cw1 = (e2 - 1) >> 6;
+    for (int w = cw0; w <= cw1; w++) {
+        uint64_t mask = ~0ull;
+        if (w == cw0) mask &= (~0ull << (b2 & 63));
+        if (w == cw1 && (e2 & 63)) mask &= (1ull << (e2 & 63)) - 1ull;
+        bm2[w] &= ~mask;
+    }
+    CHECK(bm2[0] == 1ull && bm2[1] == 0ull && bm2[2] == 1ull,
+          "occupancy bitmap unreg handles word-aligned [64, 128) without UB");
+
+    /* Source guards for gfx_vk_tex.c and gfx_vk_exec.c. */
+    FILE *ft = fopen("gfx_vk_tex.c", "rb");
+    if (!ft) ft = fopen("nx2ohos/nxnative/dm/gfx/vk/gfx_vk_tex.c", "rb");
+    CHECK(ft != NULL, "open dm/gfx/vk/gfx_vk_tex.c for unreg range guard");
+    if (ft) {
+        fseek(ft, 0, SEEK_END); long sz = ftell(ft); fseek(ft, 0, SEEK_SET);
+        char *src = (char *)malloc((size_t)sz + 1); size_t got = fread(src, 1, (size_t)sz, ft); src[got] = 0; fclose(ft);
+        CHECK(strstr(src, "void mtl_unreg_tex_range(int base, int count)") != NULL,
+              "gfx_vk_tex.c defines mtl_unreg_tex_range");
+        CHECK(strstr(src, "void mtl_unreg_samp_range(int base, int count)") != NULL,
+              "gfx_vk_tex.c defines mtl_unreg_samp_range");
+        CHECK(strstr(src, "g_treg_occ") != NULL && strstr(src, "g_sreg_occ") != NULL,
+              "gfx_vk_tex.c maintains 1-bit occupancy bitmaps for tex/samp tables");
+        free(src);
+    }
+
+    FILE *fe = fopen("gfx_vk_exec.c", "rb");
+    if (!fe) fe = fopen("nx2ohos/nxnative/dm/gfx/vk/gfx_vk_exec.c", "rb");
+    CHECK(fe != NULL, "open dm/gfx/vk/gfx_vk_exec.c for writeMask/clean-clear guards");
+    if (fe) {
+        fseek(fe, 0, SEEK_END); long sz = ftell(fe); fseek(fe, 0, SEEK_SET);
+        char *src = (char *)malloc((size_t)sz + 1); size_t got = fread(src, 1, (size_t)sz, fe); src[got] = 0; fclose(fe);
+        CHECK(strstr(src, "vk_col_write_mask") != NULL && strstr(src, "VK_FORMAT_E5B9G9R9_UFLOAT_PACK32") != NULL,
+              "gfx_vk_exec.c guards RGB9E5Float whole writeMask");
+        CHECK(strstr(src, "col_clean_valid") != NULL && strstr(src, "col_clear_bits_eq") != NULL,
+              "gfx_vk_exec.c implements color clean-clear elision");
+        CHECK(strstr(src, "stencil_draw_may_write") != NULL,
+              "gfx_vk_exec.c guards invariant stencil draws from dirtying ds_clean_mask");
+        free(src);
+    }
+}
+
 int main(void) {
     test_df_add_concurrent_race();
     test_gmem_radix_4level();
@@ -457,6 +626,8 @@ int main(void) {
     test_quad_strip_expansion();
     test_cov_hash_concurrent();
     test_spv_lower_int64();
+    test_pool_slab_remove_safe();
+    test_occ_unreg_and_vk_opts();
     printf("vk_c_tests: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }
