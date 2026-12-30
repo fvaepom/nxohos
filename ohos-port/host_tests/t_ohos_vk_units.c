@@ -21,6 +21,7 @@
 
 #include "dmsh_abi.h"
 #include "spv_lower_int64.h"
+#include "gfx_vk_gbuf_defer.h"
 
 #ifndef DMSH_GMEM_RADIX_WORD
 #define DMSH_GMEM_RADIX_WORD DMSH_GMEM_HDR_WORD
@@ -619,6 +620,97 @@ static void test_occ_unreg_and_vk_opts(void) {
     }
 }
 
+static void test_gbuf_defer_classifier(void) {
+    /* Positive: BotW G-buffer pass (1280x720, ncol=6, cfmts=37,43,0,37,0,122, dup_omit=0x14). */
+    const uint32_t cfmts[8] = {37, 43, 0, 37, 0, 122, 0, 0};
+    vk_gd_hint_t hints[VK_GD_HINT_CAP];
+    memset(hints, 0, sizeof hints);
+    uint64_t clk = 0;
+
+    vk_gd_pass_t ps;
+    memset(&ps, 0, sizeof ps);
+    ps.ncol = 6; ps.has_depth = 1;
+
+    vk_gd_draw_t zpre = {
+        .active_mask = 0x00u, .wm_slots = 0x00u, .enabled = 1,
+        .dt = 1, .dw = 1, .df = 2, .has_fs_out = 1,
+    };
+    CHECK(vk_gd_classify(&ps, &zpre) == VK_GD_ACT_PASS, "gbuf_defer: depth-only z-prepass passes through");
+
+    vk_gd_draw_t d0b = {
+        .active_mask = 0x2bu, .wm_slots = 0x0bu, .enabled = 1,
+        .dt = 1, .dw = 1, .df = 4, .has_fs_out = 1,
+    };
+    CHECK(vk_gd_classify(&ps, &d0b) == VK_GD_ACT_PASS, "gbuf_defer: opaque 0xb draw executes immediately");
+    CHECK(ps.omit_mask == 0x20u && ps.active_mask == 0x2bu && ps.df_dir == 1u,
+          "gbuf_defer: opaque 0xb records omitted slot 5");
+    vk_gd_hint_put(hints, &clk, 1280, 720, 6, 126, cfmts, 0x14, ps.active_mask, ps.omit_mask);
+
+    vk_gd_draw_t d2b = {
+        .active_mask = 0x2bu, .wm_slots = 0x2bu, .enabled = 1,
+        .dt = 1, .dw = 1, .df = 4, .has_fs_out = 1,
+    };
+    CHECK(vk_gd_classify(&ps, &d2b) == VK_GD_ACT_DEFER, "gbuf_defer: opaque 0x2b emissive draw is deferred past 0xb");
+    ps.n_deferred = 1;
+
+    /* EQUAL 0xb overlay (BotW 417 / 2071..2103 / 2130..2267) must NOT flush deferred 0x2b draws. */
+    vk_gd_draw_t eq0b = d0b; eq0b.dw = 0; eq0b.df = 3;
+    CHECK(vk_gd_classify(&ps, &eq0b) == VK_GD_ACT_PASS, "gbuf_defer: non-depth-writing EQUAL 0xb keeps queue deferred");
+
+    /* EQUAL draw that touches omitted slot 5 MUST flush. */
+    vk_gd_draw_t eq2b = d2b; eq2b.dw = 0; eq2b.df = 3;
+    CHECK(vk_gd_classify(&ps, &eq2b) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer: EQUAL draw writing omitted slot 5 flushes");
+
+    /* Hint cache catches 0x2b even before the first 0xb draw on frame 2+. */
+    vk_gd_pass_t ps2; memset(&ps2, 0, sizeof ps2);
+    ps2.ncol = 6; ps2.has_depth = 1;
+    ps2.hint_omit_mask = vk_gd_hint_get(hints, 1280, 720, 6, 126, cfmts, 0x14, 0x2bu);
+    CHECK(ps2.hint_omit_mask == 0x20u, "gbuf_defer: hint cache returns omitted slot 5 for matching pass sig");
+    CHECK(vk_gd_classify(&ps2, &d2b) == VK_GD_ACT_DEFER, "gbuf_defer: 0x2b before first 0xb is deferred via hint");
+    CHECK(vk_gd_hint_get(hints, 1280, 720, 6, 129, cfmts, 0x14, 0x2bu) == 0u,
+          "gbuf_defer: hint cache rejects mismatched depth format");
+
+    /* Negative controls: blending (SM3DW), stencil, depth_repl, mem write, indirect, TF, debug, partial wmask, disabled, reverse-Z flip, cap full, ncol<4. */
+    vk_gd_draw_t bad;
+    bad = d2b; bad.blend_en = 1; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: blend flushes");
+    bad = d2b; bad.st = 1; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: stencil flushes");
+    bad = d2b; bad.depth_repl = 1; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: depth_repl flushes");
+    bad = d2b; bad.may_write_mem = 1; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: mem write flushes");
+    bad = d2b; bad.is_indirect = 1; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: indirect flushes");
+    bad = d2b; bad.is_tf = 1; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: tf flushes");
+    bad = d2b; bad.debug_mode = 1; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: debug flushes");
+    bad = d2b; bad.partial_wmask = 1; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: partial wmask flushes");
+    bad = d2b; bad.enabled = 0; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: DM_VK_GBUF_DEFER=0 flushes");
+    bad = d2b; bad.df = 7; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: depth func flip flushes");
+    bad = d2b; ps.n_deferred = VK_GD_MAX; CHECK(vk_gd_classify(&ps, &bad) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: queue full flushes");
+    ps.n_deferred = 0; ps.ncol = 3;
+    CHECK(vk_gd_classify(&ps, &d2b) == VK_GD_ACT_PASS, "gbuf_defer neg: ncol<4 never defers");
+    ps.ncol = 6; ps.omit_mask = 0; ps.hint_omit_mask = 0;
+    CHECK(vk_gd_classify(&ps, &d2b) == VK_GD_ACT_PASS, "gbuf_defer neg: no omitted slot never defers");
+    /* Reverse-Z GEQUAL works consistently on its own pass. */
+    vk_gd_pass_t rz; memset(&rz, 0, sizeof rz); rz.ncol = 6; rz.has_depth = 1;
+    vk_gd_draw_t rz0b = d0b; rz0b.df = 7;
+    vk_gd_draw_t rz2b = d2b; rz2b.df = 7;
+    CHECK(vk_gd_classify(&rz, &rz0b) == VK_GD_ACT_PASS && rz.df_dir == 2u, "gbuf_defer: reverse-Z GEQUAL 0xb accepted");
+    CHECK(vk_gd_classify(&rz, &rz2b) == VK_GD_ACT_DEFER, "gbuf_defer: reverse-Z GEQUAL 0x2b deferred");
+    /* Depth-only draw while deferred queue is non-empty flushes. */
+    ps.omit_mask = 0x20u; ps.active_mask = 0x2bu; ps.n_deferred = 1;
+    CHECK(vk_gd_classify(&ps, &zpre) == VK_GD_ACT_FLUSH_PASS, "gbuf_defer neg: depth writer after defer flushes");
+    /* Source guard: gfx_vk_exec.c wires gbuf_defer_flush and DM_VK_GBUF_DEFER and has no leftover DM_VK_GBUF_SUM. */
+    FILE *fe = fopen("gfx_vk_exec.c", "rb");
+    if (!fe) fe = fopen("nx2ohos/nxnative/dm/gfx/vk/gfx_vk_exec.c", "rb");
+    CHECK(fe != NULL, "open gfx_vk_exec.c for gbuf_defer guard");
+    if (fe) {
+        fseek(fe, 0, SEEK_END); long sz = ftell(fe); fseek(fe, 0, SEEK_SET);
+        char *src = (char *)malloc((size_t)sz + 1); size_t got = fread(src, 1, (size_t)sz, fe); src[got] = 0; fclose(fe);
+        CHECK(strstr(src, "DM_VK_GBUF_DEFER") != NULL && strstr(src, "gbuf_defer_flush") != NULL,
+              "gfx_vk_exec.c wires DM_VK_GBUF_DEFER and gbuf_defer_flush");
+        CHECK(strstr(src, "DM_VK_GBUF_SUM") == NULL,
+              "gfx_vk_exec.c has no leftover DM_VK_GBUF_SUM diagnostic");
+        free(src);
+    }
+}
+
 int main(void) {
     test_df_add_concurrent_race();
     test_gmem_radix_4level();
@@ -628,6 +720,7 @@ int main(void) {
     test_spv_lower_int64();
     test_pool_slab_remove_safe();
     test_occ_unreg_and_vk_opts();
+    test_gbuf_defer_classifier();
     printf("vk_c_tests: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

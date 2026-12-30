@@ -75,6 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copy2(NESTED / "dm" / "gfx" / "vk" / "gfx_vk_core.c", work / "gfx_vk_core.c")
         shutil.copy2(NESTED / "dm" / "gfx" / "vk" / "gfx_vk_tex.c", work / "gfx_vk_tex.c")
         shutil.copy2(NESTED / "dm" / "gfx" / "vk" / "gfx_vk_exec.c", work / "gfx_vk_exec.c")
+        shutil.copy2(NESTED / "dm" / "gfx" / "vk" / "gfx_vk_gbuf_defer.h", inc / "gfx_vk_gbuf_defer.h")
         shutil.copy2(HERE / "t_ohos_host_units.c", work / "t_ohos_host_units.c")
         shutil.copy2(HERE / "t_ohos_vk_units.c", work / "t_ohos_vk_units.c")
 
