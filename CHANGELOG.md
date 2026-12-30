@@ -1,9 +1,82 @@
 # 更新日志 (Changelog)
 
-## Unreleased (2026-12-29)
+## v0.8.9 (2026-12-30)
+
+### 新特性
+- [vk,ohos] MPS perf opts, unreg ranges, color clean-clear & RGB9E5 mask
+
+### 问题修复
+- [vk,tests,docs] add G-buffer defer tests, BotW postmortem & bump nxnative
+- [vk] defer full-active-mask opaque G-buffer draws past subset draws (DM_VK_GBUF_DEFER)
+- [ohos] let the landscape app follow the sensor (auto_rotation_landscape)
+
+### 文档与验证
+- [community] add contributor guide, registry, and PR/Issue templates
+- [ohos] add FFT Mate 80 progress/verification report (playable; world-map atlas issue)
+- [FFT] record nxohos/Mate 80 status, advantages and the open world-map atlas issue
 
 ### 工程与维护
+- ci,pages: bump UPSTREAM_REF to 94bb0371e and regenerate game list (814 entries)
+- [submodule] bump nxnative to 26e633428 (auto_rotation_landscape)
+- feat,docs: MPS 45fps verification, host/vk unit tests & bump nxnative to 0a002e95a
+- [submodule] bump nxnative to 7ddb2ee5a (revert #2, keep local)
+- [submodule] bump nxnative to cd758912a (merge #2)
 - [release] enforce scripts/release.py via pre-push hook and AGENTS.md
+- game: Maestro 1.0.4 profile
+- game: AIRPORT HERO Centrair 20TH ANNIVERSARY profile (1.0.7)
+- revert: undo merge of #2 (keep FFT OHOS rotation/README local)
+- tools/prewarm: import inbox seed lists
+- games/0100544020572000: shrink Atelier Yumia iOS VA reservation to 15 GiB
+- docs/games: update 41 notes that still say their prewarm list is empty (#4700)
+- gfx/mtl: enforce Metal whole writeMask on RGB9E5Float attachments
+- host/input: map GameController paddles and touchpad clicks (#4705)
+- docs/debugging: distinguish process footprint from Metal residency (#4707)
+- docs/memory: describe NVN upload idle default on smaller devices (#4672)
+- games/010052A01E9C0000: add ASTLIBRA Revision GAIDEN profile
+- nvn/mtl: elide unused/covered loads, clean color clears, and hot replay churn
+- games/0100F8D01A06E000: prewarm Chapter 8 battle pipeline (#4666)
+- tools/tests: accept both Git UTC spellings in the triage report (PR #4703)
+- tools/katana: verify wake ownership/receiver and FPS table index dataflow
+- vulkan/pass: draw consecutive passes on the same targets in one encoder (#4698, #1026)
+- host/tests: add real-thread sync SVC test t_sync (#2301)
+- docs/license: add third-party notices for the native tools (#3479)
+- packing/progress: clear stale build estimates between updates
+- gfx/nvn: release core on blocking waits, batch pool unreg, widen unused-load scan
+- packing/progress: keep the byte total and count sibling images when unpacking (#4684)
+- packing/progress: show pair and prewarm counts on Mac builds (#4694)
+- host/tests: avoid busy-machine flakes in t_memstat and t_net_loopback (#4697)
+- packing/tests: change bundle modes regardless of the umask
+- tools/regress: let impact run without macOS libproc (#4702)
+- tools/usage: include NVN games in offline archive impact (#4701)
+- nvn/pso: reuse library digests across offline archive keys and batches (#4699)
+- gfx/gl: keep texture layers and levels, order pixel buffer copies (#4692)
+- nvn/shaders: find sibling libraries below a non-ASCII app name (#4695)
+- host/ldn: end the connection of a player who stops reading (PR #4696)
+- host/web: open an offline page at the anchor its document path names (#4691)
+- host/web: close the view of an offline page that failed to load (#4691)
+- vulkan/images: keep the buffer of a converted linear image (#4686)
+- host/haptics: stop rumble while the Mac window hold stops the game (#4690)
+- games/0100F8D01A06E000: add ASTLIBRA Revision 1.1.0 profile and DxLib GLSL support
+- host/input: add HD rumble for twin and silent Switch Pro pads (#4681)
+- nvn/tests: finish releasing textures before counting recycled heaps (#4673)
+- docs/ocarina: record M1 Ultra hardware for historical by-value subgroup run
+- tools/lint: isolate make dry runs from ambient MAKEFLAGS (#4671)
+- games/010086A022444000: add BALL x PIT smoke route to first dive (#4667)
+- host: support SDK 0 36-bit address-space layout and HIPC descriptors
+- chain/xlate: traverse OptimizeFloatPatterns dominator tree iteratively (PR #4676)
+- nvn/uniforms: keep queued handle updates when partial binding is off
+- rewriter: prevent stale path reuse in Pokémon Sword and Shield
+- nvn/tests: end index compaction before checking deferred writes (#4669)
+- nvn/tests: keep reflection storage local to each shader
+- packing: fall back to matched profile for native RomFS defaults
+- games/010055D009F78000: restore Fire Emblem: Three Houses 60 fps default (#4665)
+- nvn/mtl: coalesce across compute/syncs and trim image and PFV overhead
+- gfx/nvn: keep live sblen tables on face-split draws
+- docs/shaders: record M1 Pro verification of coherent global loads (#4581)
+- games/04001A3028890000: add Clive Barker's Hellraiser: Revival (Switch 2) profile
+- gfx/nvn: optimize deferred uniform tracking and elide invariant stencil stores
+- nvn/feedback: match same-pass feedback across aliased texture serials (#4645)
+- host/loader: distinguish SDK 0.x from unknown SDK major (#4647)
 - games/0400E5502720C000: add TRUXTON EXTREME (Switch 2) profile
 - chain/xlate: mark Ampere .STRONG.GPU/.STRONG.SYS storage buffers coherent (#4581)
 - games/01006F900BF8E000: add Everybody 1-2-Switch! 1.0.1 profile
