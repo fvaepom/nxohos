@@ -9863,6 +9863,32 @@
    }
   },
   {
+   "id": "01004D8020468000",
+   "name": "I am an Air Traffic Controller AIRPORT HERO Centrair 20TH ANNIVERSARY",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01004D8020468000",
+    "name": "I am an Air Traffic Controller AIRPORT HERO Centrair 20TH ANNIVERSARY",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v458752",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.0.7 (`v458752`) over the base XCI. It uses Unity 2022.3.33f1 IL2CPP, FMOD, Nintendo SDK 18.3.2, `NintendoSDK_movie` (`subsdk0`), and NVN. Supported languages are `en-US` and `ja`."
+   }
+  },
+  {
    "id": "0100BC60099FE000",
    "name": "Iconoclasts",
    "switch2": false,
@@ -11275,6 +11301,31 @@
      "Mac"
     ],
     "summary": "Program 2 of [LUNAR Remastered Collection](../0100DCD01E9EE000/README.md), Switch 1.0.3 (`v196608`). Select it through the collection launcher. The [profile](game.tsv) reserves 3.5 GiB of address space to accommodate a 2,816 MiB heap region alongside 632 MiB of main BSS."
+   }
+  },
+  {
+   "id": "0100E1C0252F8000",
+   "name": "Maestro",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100E1C0252F8000",
+    "name": "Maestro",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v262144",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Base title ID `0100E1C0252F8000`, update 1.0.4 (`v262144`), Unreal Engine 4.27.2, PhysX 3.4, Oodle, Nintendo SDK 20.5.15, and NVN 55.15. The [profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk` through the standard rewriter with no game-specific code patches (`subsdk0` and `sdk` are the same SDK 20.5.15 builds shipped by [Dispatch](../01008BA02525A000/README.md))."
    }
   },
   {
