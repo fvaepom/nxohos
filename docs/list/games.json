@@ -788,6 +788,31 @@
    }
   },
   {
+   "id": "04001A3028890000",
+   "name": "Clive Barker's Hellraiser: Revival",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "04001A3028890000",
+    "name": "Clive Barker's Hellraiser: Revival",
+    "switch2": true,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 6442450944,
+    "mem_alias": 5771362304,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch 2 base version `1.6` (`v0`, `37.25 GB` base + `4` licence-only DLCs `04001A3028891001`–`1004` in a single `.nup`). The game runs on Unreal Engine `5.6.1` (`SDK MW+EpicGames+UnrealEngine-5_6_1`, `FMallocBinned3`) with Wwise `v2024.1.15`, Bink 2, Oodle, `NintendoSDK_movie`, and DLSS on Nintendo SDK `22.2.4` (Ounce / Switch 2) and NVN2. The host loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk` (supplying DLSS from `subsdk1` via MetalFX temporal upscaling and libc from `subsdk2` on the host)."
+   }
+  },
+  {
    "id": "040023502410A000",
    "name": "Cronos: The New Dawn",
    "switch2": true,
@@ -2210,6 +2235,31 @@
    }
   },
   {
+   "id": "04008D30269A4000",
+   "name": "SHINOBI: Art of Vengeance",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "04008D30269A4000",
+    "name": "SHINOBI: Art of Vengeance",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 6442450944,
+    "mem_alias": 5771362304,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch 2 base version `1.0.0` (`v0`, `31.50 GB` NUP bundled with `11` licence-only add-on contents `04008D30269A5001`–`04008D30269A500B`). The game runs on Unity `6000.0.56f2` IL2CPP with Wwise and statically linked `NintendoSDK_movie` on Nintendo SDK `20.5.14` (Ounce / Switch 2) and NVN2 (`device API 231.30`). The [original Switch edition](../010046701B488000/README.md) has its own profile."
+   }
+  },
+  {
    "id": "0400B3E026C64000",
    "name": "SnowRunner",
    "switch2": true,
@@ -2717,6 +2767,31 @@
      "Mac"
     ],
     "summary": "The supplied NUP contains one base package (content version 196608). The game shows 5.01 in its main menu and uses SDK 22.2.0, NVN2, REDengine 3 and Wwise. The profile records the `main` and `sdk` build IDs. At runtime the game also loads `REDGalaxy64.nro`."
+   }
+  },
+  {
+   "id": "0400E5502720C000",
+   "name": "TRUXTON EXTREME",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400E5502720C000",
+    "name": "TRUXTON EXTREME",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 7113539584,
+    "mem_alias": 6442450944,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch 2 base version `1.0.3` (`v0`, `9.50 GB` NUP, no updates or DLC). The game runs on Unity `6000.3.7f1` IL2CPP with FMOD and statically linked `NintendoSDK_movie` on Nintendo SDK `20.5.28` (Ounce / Switch 2) and NVN2 (`device API 231.30`)."
    }
   },
   {
@@ -3964,6 +4039,31 @@
    }
   },
   {
+   "id": "01009B500007C000",
+   "name": "ARMS",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01009B500007C000",
+    "name": "ARMS",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v1245184",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Base title ID `01009B500007C000`, update 5.5.1 (`v1245184`), Nintendo SDK 4.4.3, Nintendo EPD's sead / agl / gsys engine (with NintendoWare G3d / Ui2d / Vfx / Atk and Pia networking), and NVN 53.313. The application loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk` through the standard rewriter with no game-specific code patches. [Build IDs and profile settings](game.tsv)."
+   }
+  },
+  {
    "id": "0100A88012504000",
    "name": "art of rally",
    "switch2": false,
@@ -4164,6 +4264,57 @@
      "iPad"
     ],
     "summary": "Switch update 1.3 (`v196608`) includes four AArch64 programs. They share Nintendo SDK 11.4.3, NVN and the Ubisoft Scimitar engine. Program 0 starts the collection selector and relaunches itself with the launcher disabled for Assassin’s Creed II."
+   }
+  },
+  {
+   "id": "0100F8D01A06E000",
+   "name": "ASTLIBRA Revision",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100F8D01A06E000",
+    "name": "ASTLIBRA Revision",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v393216",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPad"
+    ],
+    "summary": "Base title ID `0100F8D01A06E000`, update 1.1.0 (`v393216`), Nintendo SDK 16.2.0, DxLib (`DxGraphicsNSW`), and NVN (with GLSLC in `subsdk0`). The application loads `main`, `subsdk0` (GLSLC), and `sdk` through the standard rewriter with no game-specific code patches. [Build IDs and profile settings](game.tsv)."
+   }
+  },
+  {
+   "id": "010052A01E9C0000",
+   "name": "ASTLIBRA Revision GAIDEN",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010052A01E9C0000",
+    "name": "ASTLIBRA Revision GAIDEN",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v262144",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Base title ID `010052A01E9C0000`, update 1.0.6 (`v262144`), Nintendo SDK 16.2.0, DxLib (`DxGraphicsNSW`), and NVN (with GLSLC in `subsdk0`). The application loads `main`, `subsdk0` (GLSLC), and `sdk` through the standard rewriter with no game-specific code patches; `sdk` and `subsdk0` are the exact same builds shipped by [ASTLIBRA Revision](../0100F8D01A06E000/README.md). [Build IDs and profile settings](game.tsv)."
    }
   },
   {
@@ -4459,8 +4610,8 @@
     "modules": "main subsdk1 sdk",
     "build": "v327680",
     "depth_mode": "zero",
-    "mem_reserve": 69390565376,
-    "mem_alias": 68719476736,
+    "mem_reserve": 17850957824,
+    "mem_alias": 17179869184,
     "app_pool": 3444572160,
     "has_patches": true,
     "has_readme": true,
@@ -6421,6 +6572,33 @@
    }
   },
   {
+   "id": "0100D1B006744000",
+   "name": "Crash Bandicoot™ N. Sane Trilogy",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100D1B006744000",
+    "name": "Crash Bandicoot™ N. Sane Trilogy",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "The Switch base version 1.0.0 (`v0`) uses Vicarious Visions' Alchemy engine, Havok, FMOD, Bink and NVN from Nintendo SDK 3.5.3. The three games are one program: `main` loads them from the archives of the RomFS. The [profile](game.tsv) loads `main`, the GLSLC compiler (`subsdk0`) and `sdk` through the standard rewriter."
+   }
+  },
+  {
    "id": "0100F9F00C696000",
    "name": "Crash™ Team Racing Nitro-Fueled",
    "switch2": false,
@@ -8266,6 +8444,31 @@
    }
   },
   {
+   "id": "01006F900BF8E000",
+   "name": "Everybody 1-2-Switch!",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01006F900BF8E000",
+    "name": "Everybody 1-2-Switch!",
+    "switch2": false,
+    "modules": "main subsdk0 subsdk1 sdk",
+    "build": "v65536",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Base title ID `01006F900BF8E000`, update 1.0.1 (`v65536`), Nintendo SDK 11.4.2, NintendoWare Bezel Engine 1.55.0 (with NintendoWare G3d / Ui2d / Vfx / Atk / Fxt / Font, QREncoder, Wslay, and `NintendoSDK_movie`), and NVN. The application loads `main`, `subsdk0` (GLSLC), `subsdk1` (`NintendoSDK_movie`), `sdk`, and 24 runtime NRO modules registered by `Trike.nrr` through the standard rewriter with no game-specific code patches. [Build IDs and profile settings](game.tsv)."
+   }
+  },
+  {
    "id": "0100DD30110CC000",
    "name": "Exit the Gungeon",
    "switch2": false,
@@ -8804,7 +9007,8 @@
     "has_readme": true,
     "platforms": [
      "Mac",
-     "iPhone"
+     "iPhone",
+     "iPad"
     ],
     "summary": "Update 1.2.0 (v327680) over the base game, SDK 6.5.0. Koei Tecmo's older KTGL engine on NVN (the game is co-developed with Intelligent Systems). Modules `main`, `subsdk0` (GLSLC, NVN's runtime shader compiler), `subsdk1` (the movie library, NintendoSDK_movie) and `sdk`. Plays on the iPhone; 60 fps (30 on the Switch) through rewriter cuts on 1.2.0 `main`."
    }
@@ -13092,6 +13296,32 @@
    }
   },
   {
+   "id": "01001300232F4000",
+   "name": "OCTOPATH TRAVELER 0 (ASIA)",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01001300232F4000",
+    "name": "OCTOPATH TRAVELER 0 (ASIA)",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v327680",
+    "depth_mode": "zero",
+    "mem_reserve": 4026531840,
+    "mem_alias": 3355443200,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update 1.0.5 (v327680) over the base XCI, SDK 19.3.13. Square Enix, Unreal Engine 5 on its mobile renderer (`SF_GLSL_SWITCH_MOBILE`), NVN, CRIWARE sound and movies. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. This ASIA version has its own title and program ID; `main` is build `e3e401c28d9fd3b1f9e033bb7bb31d42`, while `sdk` (`7bba185a35ee9b4d0af66a4df910a823`) and `subsdk0` (`ca7f78a09c547c54beac3a33ed6bf364`) match the [western release](../01005270232F2000/README.md)."
+   }
+  },
+  {
    "id": "0100A3501946E000",
    "name": "OCTOPATH TRAVELER II",
    "switch2": false,
@@ -13631,7 +13861,8 @@
     "has_readme": true,
     "platforms": [
      "Mac",
-     "iPhone"
+     "iPhone",
+     "iPad"
     ],
     "summary": "Update 1.0.2 (`v65536`) over the base game, SDK 13.3.2. Atlus GFD / Needle on NVN, with CRI middleware. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`."
    }
